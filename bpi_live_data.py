@@ -49,6 +49,22 @@ def get_live_matches(api_key):
     return data
 
 
+def get_recent_finished_matches(api_key, minutes=30):
+    """Retourne les matchs LIVE et les résultats clos dans la fenêtre récente."""
+    minutes = int(minutes)
+    if not 1 <= minutes <= 30:
+        raise ValueError("La fenêtre de résultats doit être comprise entre 1 et 30 minutes.")
+    payload = _get("/livescores", api_key, {"sport": "basketball", "finished": minutes})
+    data = payload.get("data") or []
+    if not isinstance(data, list):
+        raise LiveDataError("Format inattendu du flux des résultats : data n'est pas une liste.")
+    return [
+        match for match in data
+        if isinstance(match, dict)
+        and str(((match.get("status") or {}).get("type") or "")).casefold() == "finished"
+    ]
+
+
 def find_live_match(home_name, away_name, api_key):
     """Recherche une seule correspondance exacte dans le flux basket en direct."""
     payload = _get("/livescores", api_key, {"sport": "basketball"})
