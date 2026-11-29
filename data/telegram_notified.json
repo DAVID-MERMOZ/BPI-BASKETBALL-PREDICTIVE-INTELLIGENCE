@@ -85,5 +85,85 @@
       15
     ],
     "database_saved": true
+  },
+  "220875": {
+    "status": "telegram_sent",
+    "home": "Memphis Grizzlies",
+    "away": "Los Angeles Lakers",
+    "halftime_score": [
+      40,
+      58
+    ],
+    "database_saved": true
+  },
+  "286998": {
+    "status": "telegram_sent",
+    "home": "San Antonio Spurs",
+    "away": "Boston Celtics",
+    "halftime_score": [
+      60,
+      59
+    ],
+    "database_saved": true
+  },
+  "1278857": {
+    "status": "telegram_sent",
+    "home": "Argentina",
+    "away": "Canada",
+    "halftime_score": [
+      41,
+      35
+    ],
+    "database_saved": true
+  },
+  "1280557": {
+    "status": "telegram_sent",
+    "home": "Austin Spurs",
+    "away": "Capitanes de Ciudad de México",
+    "halftime_score": [
+      55,
+      38
+    ],
+    "database_saved": true
+  },
+  "1280558": {
+    "status": "telegram_sent",
+    "home": "Sioux Falls Skyforce",
+    "away": "Wisconsin Herd",
+    "halftime_score": [
+      66,
+      47
+    ],
+    "database_saved": true
+  },
+  "1280559": {
+    "status": "telegram_sent",
+    "home": "Texas Legends",
+    "away": "Osceola Magic",
+    "halftime_score": [
+      49,
+      53
+    ],
+    "database_saved": true
+  },
+  "1277444": {
+    "status": "telegram_sent",
+    "home": "Boise State Broncos",
+    "away": "North Dakota State Bison",
+    "halftime_score": [
+      47,
+      36
+    ],
+    "database_saved": true
+  },
+  "1277452": {
+    "status": "telegram_sent",
+    "home": "Texas Southern Tigers",
+    "away": "Tarleton State Texans",
+    "halftime_score": [
+      28,
+      39
+    ],
+    "database_saved": true
   }
 }
