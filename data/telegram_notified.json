@@ -25,5 +25,65 @@
       24,
       36
     ]
+  },
+  "1277435": {
+    "status": "telegram_sent",
+    "home": "Hofstra Pride",
+    "away": "Vermont Catamounts",
+    "halftime_score": [
+      42,
+      26
+    ],
+    "database_saved": true
+  },
+  "1277436": {
+    "status": "telegram_sent",
+    "home": "Lafayette College Leopards",
+    "away": "Le Moyne Dolphins",
+    "halftime_score": [
+      42,
+      31
+    ],
+    "database_saved": true
+  },
+  "1277428": {
+    "status": "telegram_sent",
+    "home": "Oregon State Beavers",
+    "away": "Wisconsin-Milwaukee Panthers",
+    "halftime_score": [
+      35,
+      32
+    ],
+    "database_saved": true
+  },
+  "1277538": {
+    "status": "telegram_sent",
+    "home": "Arizona State Sun Devils",
+    "away": "Wake Forest Demon Deacons",
+    "halftime_score": [
+      44,
+      29
+    ],
+    "database_saved": true
+  },
+  "1576661": {
+    "status": "telegram_sent",
+    "home": "Liberty Lady Flames",
+    "away": "Pittsburgh Panthers",
+    "halftime_score": [
+      34,
+      18
+    ],
+    "database_saved": true
+  },
+  "1571870": {
+    "status": "telegram_sent",
+    "home": "South Carolina Gamecocks",
+    "away": "Alabama A&m Bulldogs",
+    "halftime_score": [
+      60,
+      15
+    ],
+    "database_saved": true
   }
 }
