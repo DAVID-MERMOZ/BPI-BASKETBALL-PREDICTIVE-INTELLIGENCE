@@ -135,6 +135,8 @@ def main():
             logging.warning("Match à la pause ignoré : identifiant fournisseur absent.")
             continue
         key = str(fixture_id)
+        if key in state and state[key].get("database_saved"):
+            continue
 
         try:
             home = _name(match.get("home"))
@@ -170,6 +172,8 @@ def main():
             # Une entrée d’état existante empêche uniquement le doublon Telegram,
             # jamais l’enregistrement central de la prédiction.
             if key in state:
+                state[key]["database_saved"] = True
+                _save_state(state)
                 continue
 
             message = _prediction_message(
@@ -182,6 +186,7 @@ def main():
                 "home": home,
                 "away": away,
                 "halftime_score": [score_h, score_a],
+                "database_saved": True,
             }
             _save_state(state)
             sent += 1
