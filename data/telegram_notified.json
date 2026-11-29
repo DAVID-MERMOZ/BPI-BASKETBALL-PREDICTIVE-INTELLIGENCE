@@ -165,5 +165,55 @@
       39
     ],
     "database_saved": true
+  },
+  "1278896": {
+    "status": "telegram_sent",
+    "home": "Fiji U15",
+    "away": "Guam U15",
+    "halftime_score": [
+      51,
+      34
+    ],
+    "database_saved": true
+  },
+  "1280560": {
+    "status": "telegram_sent",
+    "home": "Salt Lake City Stars",
+    "away": "San Diego Clippers",
+    "halftime_score": [
+      49,
+      53
+    ],
+    "database_saved": true
+  },
+  "1277453": {
+    "status": "telegram_sent",
+    "home": "New Orleans Privateers",
+    "away": "Florida Gulf Coast Eagles",
+    "halftime_score": [
+      37,
+      46
+    ],
+    "database_saved": true
+  },
+  "1277454": {
+    "status": "telegram_sent",
+    "home": "Texas State Bobcats",
+    "away": "Nicholls State Colonels",
+    "halftime_score": [
+      47,
+      19
+    ],
+    "database_saved": true
+  },
+  "1576662": {
+    "status": "telegram_sent",
+    "home": "Lehigh Mountain Hawks",
+    "away": "Harvard Crimson",
+    "halftime_score": [
+      32,
+      24
+    ],
+    "database_saved": true
   }
 }
