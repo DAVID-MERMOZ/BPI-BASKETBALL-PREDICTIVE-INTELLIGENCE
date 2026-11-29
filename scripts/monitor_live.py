@@ -71,10 +71,18 @@ def _telegram_send(token, chat_id, message):
         json={"chat_id": chat_id, "text": message, "disable_web_page_preview": True},
         timeout=20,
     )
-    response.raise_for_status()
-    payload = response.json()
-    if not payload.get("ok"):
-        raise RuntimeError("Telegram a refusé l'envoi du message.")
+    try:
+        payload = response.json()
+    except ValueError:
+        if response.status_code >= 400:
+            raise RuntimeError(f"Telegram a refusé l'envoi (HTTP {response.status_code}, réponse non JSON).")
+        raise RuntimeError("Telegram a renvoyé une réponse illisible.")
+
+    if response.status_code >= 400 or not payload.get("ok"):
+        # Expose uniquement le diagnostic Telegram, jamais l'URL/token du bot.
+        description = str(payload.get("description") or "raison non précisée")
+        error_code = payload.get("error_code") or response.status_code
+        raise RuntimeError(f"Telegram a refusé l'envoi (code {error_code}) : {description}")
 
 
 def _prediction_message(match, home, away, score_h, score_a, stats_h, stats_a, result, warnings):
