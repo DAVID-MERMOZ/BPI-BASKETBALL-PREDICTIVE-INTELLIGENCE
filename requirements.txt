@@ -5,3 +5,4 @@ scikit-learn>=1.4
 xgboost>=2.0
 requests>=2.31
 python-dotenv>=1.0
+psycopg[binary]>=3.2,<4
