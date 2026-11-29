@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import requests
+import psycopg
 
 from bpi_live_data import (
     LiveDataError,
@@ -152,27 +153,38 @@ def main():
                 continue
             result = simulate_second_half(score_h, score_a, stats["home"], stats["away"])
             # La prédiction est écrite dans Supabase avant toute tentative Telegram.
-            inserted = save_live_prediction(
-                fixture_id=fixture_id,
-                competition=_competition(match),
-                home_team=home,
-                away_team=away,
-                halftime_home=score_h,
-                halftime_away=score_a,
-                stats={"home": stats["home"], "away": stats["away"], "validation_warnings": warnings},
-                prediction=result,
-                workflow_run=os.getenv("GITHUB_RUN_ID"),
-                database_url=database_url,
-            )
-            if inserted:
-                logging.info("Prédiction %s enregistrée dans Supabase.", key)
-            else:
-                logging.info("Prédiction %s déjà enregistrée; aucune modification de l’originale.", key)
+            # Une panne temporaire de Supabase ne doit plus bloquer Telegram.
+            # Si l'alerte a déjà été envoyée, le prochain cycle retente uniquement
+            # la persistance, sans renvoyer le même message.
+            database_saved = False
+            try:
+                inserted = save_live_prediction(
+                    fixture_id=fixture_id,
+                    competition=_competition(match),
+                    home_team=home,
+                    away_team=away,
+                    halftime_home=score_h,
+                    halftime_away=score_a,
+                    stats={"home": stats["home"], "away": stats["away"], "validation_warnings": warnings},
+                    prediction=result,
+                    workflow_run=os.getenv("GITHUB_RUN_ID"),
+                    database_url=database_url,
+                )
+                database_saved = True
+                if inserted:
+                    logging.info("Prédiction %s enregistrée dans Supabase.", key)
+                else:
+                    logging.info("Prédiction %s déjà enregistrée; aucune modification de l’originale.", key)
+            except psycopg.Error as exc:
+                logging.error(
+                    "Supabase indisponible pour le match %s (%s). "
+                    "L'alerte Telegram reste autorisée; la persistance sera retentée au prochain cycle.",
+                    key, type(exc).__name__,
+                )
 
-            # Une entrée d’état existante empêche uniquement le doublon Telegram,
-            # jamais l’enregistrement central de la prédiction.
+            # Si Telegram avait déjà reçu cette alerte, ne pas la dupliquer.
             if key in state:
-                state[key]["database_saved"] = True
+                state[key]["database_saved"] = database_saved or state[key].get("database_saved", False)
                 _save_state(state)
                 continue
 
