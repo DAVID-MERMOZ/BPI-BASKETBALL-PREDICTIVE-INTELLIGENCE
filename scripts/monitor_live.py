@@ -26,6 +26,7 @@ from bpi_live_data import (
 )
 from bpi_validation import validate_halftime_data
 from engine import simulate_second_half
+from bpi_postgres import save_live_prediction
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 STATE_PATH = Path("data/telegram_notified.json")
@@ -111,10 +112,12 @@ def main():
     api_key = os.getenv("DATASPORTSAPI_API_KEY", "").strip()
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    database_url = os.getenv("DATABASE_URL", "").strip()
     missing = [key for key, value in (
         ("DATASPORTSAPI_API_KEY", api_key),
         ("TELEGRAM_BOT_TOKEN", token),
         ("TELEGRAM_CHAT_ID", chat_id),
+        ("DATABASE_URL", database_url),
     ) if not value]
     if missing:
         raise SystemExit("Secrets GitHub manquants : " + ", ".join(missing))
@@ -132,8 +135,6 @@ def main():
             logging.warning("Match à la pause ignoré : identifiant fournisseur absent.")
             continue
         key = str(fixture_id)
-        if key in state:
-            continue
 
         try:
             home = _name(match.get("home"))
@@ -148,6 +149,29 @@ def main():
                 logging.warning("Match %s ignoré : validation bloquante : %s", key, " | ".join(errors))
                 continue
             result = simulate_second_half(score_h, score_a, stats["home"], stats["away"])
+            # La prédiction est écrite dans Supabase avant toute tentative Telegram.
+            inserted = save_live_prediction(
+                fixture_id=fixture_id,
+                competition=_competition(match),
+                home_team=home,
+                away_team=away,
+                halftime_home=score_h,
+                halftime_away=score_a,
+                stats={"home": stats["home"], "away": stats["away"], "validation_warnings": warnings},
+                prediction=result,
+                workflow_run=os.getenv("GITHUB_RUN_ID"),
+                database_url=database_url,
+            )
+            if inserted:
+                logging.info("Prédiction %s enregistrée dans Supabase.", key)
+            else:
+                logging.info("Prédiction %s déjà enregistrée; aucune modification de l’originale.", key)
+
+            # Une entrée d’état existante empêche uniquement le doublon Telegram,
+            # jamais l’enregistrement central de la prédiction.
+            if key in state:
+                continue
+
             message = _prediction_message(
                 match, home, away, score_h, score_a,
                 stats["home"], stats["away"], result, warnings
