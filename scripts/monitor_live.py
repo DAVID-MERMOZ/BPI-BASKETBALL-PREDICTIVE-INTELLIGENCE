@@ -198,11 +198,22 @@ def main():
                 "home": home,
                 "away": away,
                 "halftime_score": [score_h, score_a],
-                "database_saved": True,
+                # Ne marquer comme persistée que si Supabase a confirmé
+                # l'insertion ou l'existence de la prédiction.
+                # Si database_saved est False, le prochain cycle retentera
+                # la sauvegarde sans renvoyer l'alerte Telegram.
+                "database_saved": database_saved,
             }
             _save_state(state)
             sent += 1
-            logging.info("Alerte envoyée pour le match %s.", key)
+            if database_saved:
+                logging.info("Alerte envoyée et prédiction persistée pour le match %s.", key)
+            else:
+                logging.warning(
+                    "Alerte envoyée pour le match %s, mais prédiction NON persistée dans Supabase; "
+                    "une nouvelle tentative aura lieu au prochain cycle.",
+                    key,
+                )
         except (LiveDataError, requests.RequestException, ValueError, TypeError, RuntimeError) as exc:
             logging.warning("Match %s non traité : %s", key, exc)
 
