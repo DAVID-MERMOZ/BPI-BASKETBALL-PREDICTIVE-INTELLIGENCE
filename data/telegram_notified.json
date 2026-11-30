@@ -215,5 +215,35 @@
       24
     ],
     "database_saved": true
+  },
+  "651213": {
+    "status": "telegram_sent",
+    "home": "Portland Trail Blazers",
+    "away": "New Orleans Pelicans",
+    "halftime_score": [
+      50,
+      54
+    ],
+    "database_saved": true
+  },
+  "1277457": {
+    "status": "telegram_sent",
+    "home": "North Texas Mean Green",
+    "away": "Drake Bulldogs",
+    "halftime_score": [
+      26,
+      23
+    ],
+    "database_saved": true
+  },
+  "1444218": {
+    "status": "telegram_sent",
+    "home": "Tennessee Lady Volunteers",
+    "away": "Houston Cougars",
+    "halftime_score": [
+      49,
+      33
+    ],
+    "database_saved": true
   }
 }
