@@ -265,5 +265,15 @@
       42
     ],
     "database_saved": true
+  },
+  "1284768": {
+    "status": "telegram_sent",
+    "home": "Sri Lanka",
+    "away": "Kuwait",
+    "halftime_score": [
+      42,
+      56
+    ],
+    "database_saved": true
   }
 }
