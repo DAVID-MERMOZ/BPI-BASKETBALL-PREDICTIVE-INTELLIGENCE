@@ -275,5 +275,15 @@
       56
     ],
     "database_saved": true
+  },
+  "1284882": {
+    "status": "telegram_sent",
+    "home": "Türk Telekom Gelişim",
+    "away": "Ibb Spor",
+    "halftime_score": [
+      34,
+      33
+    ],
+    "database_saved": true
   }
 }
