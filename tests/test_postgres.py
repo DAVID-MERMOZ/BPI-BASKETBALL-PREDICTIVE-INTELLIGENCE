@@ -37,6 +37,7 @@ class PostgresPersistenceTests(unittest.TestCase):
         self.assertTrue(inserted)
         self.assertIn("ON CONFLICT DO NOTHING", cursor.execute.call_args.args[0])
         self.assertEqual(cursor.execute.call_args.args[1][0], prediction_key(12345))
+        self.assertEqual(cursor.execute.call_args.args[1][2], "live_monitor")
 
     @patch("bpi_postgres.psycopg.connect")
     def test_existing_prediction_is_reported_as_not_inserted(self, connect):
@@ -53,6 +54,31 @@ class PostgresPersistenceTests(unittest.TestCase):
         )
 
         self.assertFalse(inserted)
+
+    @patch("bpi_postgres.psycopg.connect")
+    def test_streamlit_source_is_supported(self, connect):
+        connection = MagicMock()
+        cursor = MagicMock()
+        connect.return_value.__enter__.return_value = connection
+        connection.cursor.return_value.__enter__.return_value = cursor
+        cursor.fetchone.return_value = ("new-id",)
+
+        inserted = save_live_prediction(
+            54321, "League", "Home", "Away", 42, 39,
+            {"home": {}, "away": {}}, {"home_win": 52},
+            database_url="postgresql://test", source="streamlit",
+        )
+
+        self.assertTrue(inserted)
+        self.assertEqual(cursor.execute.call_args.args[1][2], "streamlit")
+
+    def test_invalid_source_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Source"):
+            save_live_prediction(
+                54321, "League", "Home", "Away", 42, 39,
+                {"home": {}, "away": {}}, {"home_win": 52},
+                database_url="postgresql://test", source="unknown",
+            )
 
 
 if __name__ == "__main__":
