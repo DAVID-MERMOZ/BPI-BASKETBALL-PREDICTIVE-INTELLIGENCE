@@ -245,5 +245,15 @@
       33
     ],
     "database_saved": true
+  },
+  "1284772": {
+    "status": "telegram_sent",
+    "home": "Samoa U15",
+    "away": "Cook Islands U15",
+    "halftime_score": [
+      66,
+      33
+    ],
+    "database_saved": true
   }
 }
