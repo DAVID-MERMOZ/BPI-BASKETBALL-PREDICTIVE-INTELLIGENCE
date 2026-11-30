@@ -255,5 +255,15 @@
       33
     ],
     "database_saved": true
+  },
+  "1284854": {
+    "status": "telegram_sent",
+    "home": "BC Orbi U22",
+    "away": "Hustlers U22",
+    "halftime_score": [
+      38,
+      42
+    ],
+    "database_saved": true
   }
 }
