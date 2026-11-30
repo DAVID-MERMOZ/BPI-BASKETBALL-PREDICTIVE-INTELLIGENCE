@@ -113,15 +113,18 @@ def main():
                     detail = f"Dernier run réussi #{run.get('id')}, âge={age} min"
 
             previous = state.get(key, {}).get("issue")
-            if issue and issue != previous:
-                msg = f"⚠️ BPI — ALERTE DE SURVEILLANCE\n{config['label']}\n{issue}\n{detail}"
-                if run_url:
-                    msg += f"\n{run_url}"
-                telegram(msg)
-                changes.append(f"{key}: alerte envoyée")
-            elif not issue and previous:
+            if issue:
+                if issue != previous:
+                    msg = f"⚠️ BPI — ALERTE DE SURVEILLANCE\n{config['label']}\n{issue}\n{detail}"
+                    if run_url:
+                        msg += f"\n{run_url}"
+                    telegram(msg)
+                    changes.append(f"{key}: ALERTE — notification envoyée — {detail}")
+                else:
+                    changes.append(f"{key}: ALERTE ACTIVE — déjà notifiée — {issue} — {detail}")
+            elif previous:
                 telegram(f"✅ BPI — RÉTABLISSEMENT\n{config['label']} fonctionne à nouveau.\n{detail}")
-                changes.append(f"{key}: retour à la normale")
+                changes.append(f"{key}: retour à la normale — {detail}")
             else:
                 changes.append(f"{key}: OK — {detail}")
             state[key] = {"issue": issue, "checked_at": now.isoformat(), "detail": detail}
