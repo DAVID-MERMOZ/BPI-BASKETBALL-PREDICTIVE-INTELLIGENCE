@@ -127,23 +127,51 @@ def main():
     matches = get_live_matches(api_key)
     logging.info("%d match(s) LIVE reçus du fournisseur.", len(matches))
     sent = 0
+    halftime_count = 0
+    skipped_status = 0
+    skipped_saved = 0
+    processed = 0
 
     for match in matches:
-        if not isinstance(match, dict) or not is_halftime(match):
+        if not isinstance(match, dict):
+            logging.warning("Entrée LIVE ignorée : format %s au lieu d'un objet.", type(match).__name__)
             continue
+        status = match.get("status") or {}
+        status_label = " / ".join(
+            str(status.get(k) or "") for k in ("description", "shortName", "type")
+        ).strip(" /") or "statut non renseigné"
         fixture_id = _fixture_id(match)
+        home = _name(match.get("home"))
+        away = _name(match.get("away"))
+        if not is_halftime(match):
+            skipped_status += 1
+            logging.info(
+                "SKIP statut: fixture=%s | %s - %s | fournisseur_status=%s",
+                fixture_id or "sans_id", home, away, status_label,
+            )
+            continue
+        halftime_count += 1
+        logging.info(
+            "MI-TEMPS détectée: fixture=%s | %s - %s | fournisseur_status=%s",
+            fixture_id or "sans_id", home, away, status_label,
+        )
         if fixture_id is None:
-            logging.warning("Match à la pause ignoré : identifiant fournisseur absent.")
+            logging.warning("Match à la pause ignoré : identifiant fournisseur absent (%s - %s).", home, away)
             continue
         key = str(fixture_id)
         if key in state and state[key].get("database_saved"):
+            skipped_saved += 1
+            logging.info("SKIP déjà persisté: fixture=%s; aucune nouvelle alerte ni modification.", key)
             continue
 
         try:
-            home = _name(match.get("home"))
-            away = _name(match.get("away"))
+            processed += 1
             score_h, score_a = current_score(match)
             diagnostic = get_match_statistics_diagnostic(fixture_id, api_key)
+            logging.info(
+                "STATISTIQUES reçues: fixture=%s | périodes=%s",
+                key, ", ".join(diagnostic["diagnostic"].get("period_names", [])) or "aucune",
+            )
             stats = extract_first_half_inputs(diagnostic["periods"], allow_all_period=True)
             errors, warnings = validate_halftime_data(
                 score_h, score_a, stats["home"], stats["away"]
@@ -218,7 +246,10 @@ def main():
             logging.warning("Match %s non traité : %s", key, exc)
 
     _save_state(state)
-    logging.info("Surveillance terminée : %d alerte(s) envoyée(s).", sent)
+    logging.info(
+        "BILAN SCAN: LIVE=%d | mi-temps=%d | hors-mi-temps=%d | déjà-persistés=%d | traités=%d | alertes=%d",
+        len(matches), halftime_count, skipped_status, skipped_saved, processed, sent,
+    )
 
 
 if __name__ == "__main__":
