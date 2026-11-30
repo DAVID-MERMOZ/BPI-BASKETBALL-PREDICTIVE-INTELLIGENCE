@@ -12,7 +12,7 @@ GitHub to start the existing `bpi_live_monitor.yml` workflow.
    into the Worker's editor and deploy.
 3. In the Worker settings, add a **Secret** named `GH_DISPATCH_TOKEN`.
 4. Create a GitHub fine-grained personal access token restricted to this
-   repository only, with **Actions: Read and write** permission. Add it as the
+   repository only, with **Actions: Read and write** permission. The Worker also reads workflow-run status to avoid duplicate dispatches; this permission covers that check. Add it as the
    Cloudflare secret; never commit it to this repository or paste it into chat.
 5. In the Worker's **Triggers** settings, add a Cron Trigger:
    `*/5 * * * *` (every five minutes, UTC).
@@ -22,7 +22,7 @@ GitHub to start the existing `bpi_live_monitor.yml` workflow.
 
 ## Important safeguards
 
-- Keep the existing GitHub workflow and its concurrency group enabled.
+- The Worker checks for queued or in-progress scanner runs before dispatching; if one exists, it skips that tick to avoid building a queue.\n- Keep the existing GitHub workflow and its concurrency group enabled.
 - The Worker dispatches the same scanner; it does not create a second collector
   or a second prediction engine.
 - GitHub may queue or delay runs, so this improves the trigger source but does
