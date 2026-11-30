@@ -79,6 +79,7 @@ def get_live_matches(api_key):
         raise LiveDataError("Format inattendu du tableau LIVE : la propriété data n'est pas une liste.")
     return data
 from bpi_storage import init_db, save_prediction, list_predictions, record_final_score, export_database_bytes
+from bpi_postgres import save_live_prediction as save_central_prediction
 
 st.set_page_config(page_title="BPI V1.0", page_icon="🏀", layout="wide")
 st.title("🏀 BPI V1.0 — Basketball Predictive Intelligence")
@@ -352,6 +353,41 @@ if st.button("Analyser la deuxième mi-temps", type="primary"):
         prediction_record["id_stockage"] = prediction_id
         st.session_state.prediction_history.append(prediction_record)
         st.success(f"Analyse enregistrée dans la base locale BPI (ID {prediction_id}).")
+
+        # Les prédictions issues d'un match LIVE identifié sont aussi envoyées
+        # vers Supabase pour rejoindre le pipeline central de résultats vérifiés.
+        live_match = st.session_state.get("bpi_live_match")
+        live_home = ((live_match or {}).get("home") or {}).get("name")
+        live_away = ((live_match or {}).get("away") or {}).get("name")
+        live_fixture_id = (live_match or {}).get("id")
+        central_url = st.secrets.get("DATABASE_URL", "")
+        if live_fixture_id is not None and live_home == home and live_away == away:
+            if central_url:
+                try:
+                    inserted = save_central_prediction(
+                        fixture_id=live_fixture_id,
+                        competition=competition,
+                        home_team=home,
+                        away_team=away,
+                        halftime_home=home_ht,
+                        halftime_away=away_ht,
+                        stats={"home": h, "away": a, "source": prediction_record["source_donnees"],
+                               "validation_warnings": quality_warnings},
+                        prediction=result,
+                        database_url=central_url,
+                        source="streamlit",
+                    )
+                    if inserted:
+                        st.success("Prédiction LIVE également enregistrée dans Supabase.")
+                    else:
+                        st.info("Cette rencontre possède déjà une prédiction originale dans Supabase ; elle a été conservée sans écrasement.")
+                except Exception as exc:
+                    st.warning(f"Enregistrement central non confirmé ({type(exc).__name__}). La copie locale est conservée.")
+            else:
+                st.warning("La prédiction est conservée localement, mais DATABASE_URL n'est pas configuré dans les Secrets Streamlit : elle n'est pas encore envoyée à Supabase.")
+        else:
+            st.info("Prédiction manuelle conservée dans l'historique local. Sans identifiant DataSportsAPI, elle ne peut pas être associée automatiquement au collecteur des résultats.")
+
         st.caption("Les hypothèses restent simplifiées : pas de fautes d'équipe, rotations, blessures, play-by-play ni ajustements tactiques.")
 
 st.divider()
