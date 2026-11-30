@@ -61,6 +61,8 @@ def collect_results(api_key=None, database_url=None):
 
             saved = 0
             skipped = 0
+            unmatched_finished = 0
+            logging.info("%d prédiction(s) distincte(s) disponibles pour rapprochement.", len(predictions))
             for match in finished:
                 fixture_id = match.get("id")
                 if isinstance(fixture_id, bool) or not isinstance(fixture_id, int):
@@ -68,6 +70,8 @@ def collect_results(api_key=None, database_url=None):
                     continue
                 expected = predictions.get(fixture_id)
                 if expected is None:
+                    unmatched_finished += 1
+                    logging.info("Fixture terminée %s ignorée : aucune prédiction BPI centrale correspondante.", fixture_id)
                     continue
                 if str(match.get("sport") or "").casefold() != "basketball":
                     logging.warning("Fixture %s ignorée : sport différent de basketball.", fixture_id)
@@ -108,7 +112,7 @@ def collect_results(api_key=None, database_url=None):
                     logging.info("Résultat final vérifié et enregistré : fixture %s (%s-%s).",
                                  fixture_id, home_score, away_score)
 
-    logging.info("Collecte terminée : %d résultat(s) ajouté(s), %d entrée(s) ignorée(s).", saved, skipped)
+    logging.info("Collecte terminée : %d résultat(s) ajouté(s), %d entrée(s) ignorée(s), %d match(s) terminé(s) sans prédiction correspondante.", saved, skipped, unmatched_finished)
     return saved, skipped
 
 
