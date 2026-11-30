@@ -2,6 +2,11 @@ name: BPI live halftime monitor
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/monitor_live.py"
+      - "bpi_live_data.py"
+      - ".github/workflows/bpi_live_monitor.yml"
   schedule:
     - cron: "*/5 * * * *"
 
