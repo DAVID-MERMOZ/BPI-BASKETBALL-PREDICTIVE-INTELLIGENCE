@@ -315,5 +315,15 @@
       26
     ],
     "database_saved": true
+  },
+  "1285464": {
+    "status": "telegram_sent",
+    "home": "Cook Islands U15",
+    "away": "New Zealand U15",
+    "halftime_score": [
+      17,
+      66
+    ],
+    "database_saved": true
   }
 }
