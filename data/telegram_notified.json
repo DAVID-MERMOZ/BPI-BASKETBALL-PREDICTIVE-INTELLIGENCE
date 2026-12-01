@@ -365,5 +365,15 @@
       27
     ],
     "database_saved": true
+  },
+  "1285211": {
+    "status": "telegram_sent",
+    "home": "Virginia Military Keydets",
+    "away": "North Carolina Greensboro Spartans",
+    "halftime_score": [
+      36,
+      35
+    ],
+    "database_saved": true
   }
 }
