@@ -285,5 +285,35 @@
       33
     ],
     "database_saved": true
+  },
+  "1285179": {
+    "status": "telegram_sent",
+    "home": "Loyola Maryland Greyhounds",
+    "away": "Hartwick Hawks",
+    "halftime_score": [
+      21,
+      28
+    ],
+    "database_saved": true
+  },
+  "1285200": {
+    "status": "telegram_sent",
+    "home": "Fairleigh Dickinson Knights",
+    "away": "Binghamton Bearcats",
+    "halftime_score": [
+      36,
+      41
+    ],
+    "database_saved": true
+  },
+  "1285246": {
+    "status": "telegram_sent",
+    "home": "Michigan Wolverines",
+    "away": "Southern Indiana Screaming Eagles",
+    "halftime_score": [
+      46,
+      26
+    ],
+    "database_saved": true
   }
 }
