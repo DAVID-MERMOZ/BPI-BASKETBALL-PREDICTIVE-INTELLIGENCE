@@ -325,5 +325,25 @@
       66
     ],
     "database_saved": true
+  },
+  "1285459": {
+    "status": "telegram_sent",
+    "home": "WBC Montana 2003",
+    "away": "SBŠ Ostrava",
+    "halftime_score": [
+      34,
+      26
+    ],
+    "database_saved": true
+  },
+  "1285411": {
+    "status": "telegram_sent",
+    "home": "Wisconsin Herd",
+    "away": "Cleveland Charge",
+    "halftime_score": [
+      63,
+      54
+    ],
+    "database_saved": true
   }
 }
