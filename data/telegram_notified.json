@@ -355,5 +355,15 @@
       31
     ],
     "database_saved": true
+  },
+  "1285210": {
+    "status": "telegram_sent",
+    "home": "Georgia Bulldogs",
+    "away": "Boston College Eagles",
+    "halftime_score": [
+      26,
+      27
+    ],
+    "database_saved": true
   }
 }
