@@ -345,5 +345,15 @@
       54
     ],
     "database_saved": true
+  },
+  "1285186": {
+    "status": "telegram_sent",
+    "home": "North Carolina A&T Aggies",
+    "away": "Washington Adventist Shock",
+    "halftime_score": [
+      39,
+      31
+    ],
+    "database_saved": true
   }
 }
