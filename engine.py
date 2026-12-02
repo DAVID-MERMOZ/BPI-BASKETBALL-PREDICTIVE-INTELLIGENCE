@@ -11,7 +11,7 @@ def estimate_possessions(stats):
     return max(1.0, stats["fga"] - stats["orb"] + stats["tov"] + 0.44 * stats["fta"])
 
 
-def simulate_second_half(home_ht, away_ht, h, a, n=10000, seed=None):
+def simulate_second_half(home_ht, away_ht, h, a, n=10000, seed=None, team_context=None):
     if n < 1000:
         raise ValueError("Utiliser au moins 1 000 simulations.")
     hp = estimate_possessions(h)
@@ -38,7 +38,29 @@ def simulate_second_half(home_ht, away_ht, h, a, n=10000, seed=None):
     away_final = away_ht + a_second
     totals = home_final + away_final
     margins = home_final - away_final
+    # Contexte traçable, sans effet sur les probabilités avant backtest.
+    context_diagnostics = None
+    if team_context:
+        try:
+            from bpi_team_context import summarize_team_context
+            summary = summarize_team_context(team_context)
+            context_diagnostics = {}
+            for side in ("home", "away"):
+                item = summary.get(side) or {}
+                standing = item.get("standing") or {}
+                context_diagnostics[side] = {
+                    "recent_form": item.get("metrics") or {},
+                    "standing_position": standing.get("position"),
+                    "standing_played": standing.get("played"),
+                    "standing_wins": standing.get("wins"),
+                    "standing_losses": standing.get("losses"),
+                }
+        except Exception:
+            context_diagnostics = {"status": "unavailable"}
+
     return {
+        "context_diagnostics": context_diagnostics,
+        "context_used_for_probability_adjustment": False,
         "home_win": float(np.mean(margins > 0) * 100),
         "away_win": float(np.mean(margins < 0) * 100),
         "tie": float(np.mean(margins == 0) * 100),
