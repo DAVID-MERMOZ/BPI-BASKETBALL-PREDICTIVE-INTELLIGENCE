@@ -665,5 +665,35 @@
       32
     ],
     "database_saved": true
+  },
+  "1275396": {
+    "status": "telegram_sent",
+    "home": "Rhode Island Rams",
+    "away": "Brown Bears",
+    "halftime_score": [
+      32,
+      32
+    ],
+    "database_saved": true
+  },
+  "1275400": {
+    "status": "telegram_sent",
+    "home": "West Virginia Mountaineers",
+    "away": "Mercyhurst Lakers",
+    "halftime_score": [
+      36,
+      19
+    ],
+    "database_saved": true
+  },
+  "1275471": {
+    "status": "telegram_sent",
+    "home": "William And Mary Tribe",
+    "away": "Winston Salem State Rams",
+    "halftime_score": [
+      56,
+      39
+    ],
+    "database_saved": true
   }
 }
