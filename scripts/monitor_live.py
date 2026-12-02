@@ -118,10 +118,14 @@ def main():
         ("DATASPORTSAPI_API_KEY", api_key),
         ("TELEGRAM_BOT_TOKEN", token),
         ("TELEGRAM_CHAT_ID", chat_id),
-        ("DATABASE_URL", database_url),
     ) if not value]
     if missing:
         raise SystemExit("Secrets GitHub manquants : " + ", ".join(missing))
+    if not database_url:
+        logging.warning(
+            "DATABASE_URL absent : les alertes Telegram restent actives, "
+            "mais aucune prédiction ne pourra être persistée dans Supabase."
+        )
 
     state = _load_state()
     matches = get_live_matches(api_key)
@@ -186,6 +190,8 @@ def main():
             # la persistance, sans renvoyer le même message.
             database_saved = False
             try:
+                if not database_url:
+                    raise RuntimeError("DATABASE_URL absent")
                 inserted = save_live_prediction(
                     fixture_id=fixture_id,
                     competition=_competition(match),
@@ -203,7 +209,7 @@ def main():
                     logging.info("Prédiction %s enregistrée dans Supabase.", key)
                 else:
                     logging.info("Prédiction %s déjà enregistrée; aucune modification de l’originale.", key)
-            except psycopg.Error as exc:
+            except (psycopg.Error, RuntimeError) as exc:
                 logging.error(
                     "Supabase indisponible pour le match %s (%s). "
                     "L'alerte Telegram reste autorisée; la persistance sera retentée au prochain cycle.",
