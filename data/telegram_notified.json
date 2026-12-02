@@ -485,5 +485,105 @@
       36
     ],
     "database_saved": true
+  },
+  "1275349": {
+    "status": "telegram_sent",
+    "home": "East Tennessee State Bucs",
+    "away": "Virginia Lynchburg Dragons",
+    "halftime_score": [
+      51,
+      31
+    ],
+    "database_saved": true
+  },
+  "1275381": {
+    "status": "telegram_sent",
+    "home": "Chattanooga Mocs",
+    "away": "Alabama A&M Bulldogs",
+    "halftime_score": [
+      30,
+      40
+    ],
+    "database_saved": true
+  },
+  "1275382": {
+    "status": "telegram_sent",
+    "home": "Clemson Tigers",
+    "away": "Auburn Tigers",
+    "halftime_score": [
+      30,
+      35
+    ],
+    "database_saved": true
+  },
+  "1275385": {
+    "status": "telegram_sent",
+    "home": "George Washington Revolutionaries",
+    "away": "Southeastern Louisiana Lions",
+    "halftime_score": [
+      40,
+      31
+    ],
+    "database_saved": true
+  },
+  "1275386": {
+    "status": "telegram_sent",
+    "home": "Georgia State Panthers",
+    "away": "Mercer Bears",
+    "halftime_score": [
+      39,
+      37
+    ],
+    "database_saved": true
+  },
+  "1275388": {
+    "status": "telegram_sent",
+    "home": "La Salle Explorers",
+    "away": "Wofford Terriers",
+    "halftime_score": [
+      43,
+      35
+    ],
+    "database_saved": true
+  },
+  "1275389": {
+    "status": "telegram_sent",
+    "home": "Michigan Wolverines",
+    "away": "Mississippi Valley State Delta Devils",
+    "halftime_score": [
+      39,
+      38
+    ],
+    "database_saved": true
+  },
+  "1275390": {
+    "status": "telegram_sent",
+    "home": "Missouri Tigers",
+    "away": "Pittsburgh Panthers",
+    "halftime_score": [
+      34,
+      38
+    ],
+    "database_saved": true
+  },
+  "1275391": {
+    "status": "telegram_sent",
+    "home": "North Carolina State Wolfpack",
+    "away": "South Carolina Gamecocks",
+    "halftime_score": [
+      26,
+      35
+    ],
+    "database_saved": true
+  },
+  "1285956": {
+    "status": "telegram_sent",
+    "home": "Peregrinos de Hormigueros",
+    "away": "Industriales de Barceloneta",
+    "halftime_score": [
+      34,
+      29
+    ],
+    "database_saved": true
   }
 }
