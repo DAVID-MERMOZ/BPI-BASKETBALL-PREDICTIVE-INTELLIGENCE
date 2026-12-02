@@ -805,5 +805,15 @@
       40
     ],
     "database_saved": true
+  },
+  "286725": {
+    "status": "telegram_sent",
+    "home": "Miami Heat",
+    "away": "Atlanta Hawks",
+    "halftime_score": [
+      55,
+      55
+    ],
+    "database_saved": true
   }
 }
