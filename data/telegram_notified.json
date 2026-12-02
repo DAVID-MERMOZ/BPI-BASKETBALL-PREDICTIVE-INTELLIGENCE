@@ -405,5 +405,45 @@
       24
     ],
     "database_saved": true
+  },
+  "198269": {
+    "status": "telegram_sent",
+    "home": "Cleveland Cavaliers",
+    "away": "Indiana Pacers",
+    "halftime_score": [
+      33,
+      22
+    ],
+    "database_saved": true
+  },
+  "1275380": {
+    "status": "telegram_sent",
+    "home": "Charleston Southern Buccaneers",
+    "away": "Citadel Bulldogs",
+    "halftime_score": [
+      38,
+      46
+    ],
+    "database_saved": true
+  },
+  "1275480": {
+    "status": "telegram_sent",
+    "home": "Drake Bulldogs",
+    "away": "Iowa Hawkeyes",
+    "halftime_score": [
+      32,
+      38
+    ],
+    "database_saved": true
+  },
+  "1285959": {
+    "status": "telegram_sent",
+    "home": "Maratonistas de Coamo",
+    "away": "Toros de Cayey",
+    "halftime_score": [
+      40,
+      25
+    ],
+    "database_saved": true
   }
 }
