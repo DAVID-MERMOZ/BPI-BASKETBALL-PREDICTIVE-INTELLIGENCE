@@ -375,5 +375,25 @@
       35
     ],
     "database_saved": true
+  },
+  "1285213": {
+    "status": "telegram_sent",
+    "home": "Temple Owls",
+    "away": "Villanova Wildcats",
+    "halftime_score": [
+      33,
+      37
+    ],
+    "database_saved": true
+  },
+  "1285261": {
+    "status": "telegram_sent",
+    "home": "Maryland Terrapins",
+    "away": "Ball State Cardinals",
+    "halftime_score": [
+      28,
+      32
+    ],
+    "database_saved": true
   }
 }
