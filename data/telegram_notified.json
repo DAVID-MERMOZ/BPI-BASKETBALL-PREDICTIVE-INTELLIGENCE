@@ -585,5 +585,85 @@
       29
     ],
     "database_saved": true
+  },
+  "1285891": {
+    "status": "telegram_sent",
+    "home": "Delaware Blue Coats",
+    "away": "Capital City Go-Go",
+    "halftime_score": [
+      67,
+      68
+    ],
+    "database_saved": true
+  },
+  "1275384": {
+    "status": "telegram_sent",
+    "home": "Fordham Rams",
+    "away": "Boston University Terriers",
+    "halftime_score": [
+      34,
+      27
+    ],
+    "database_saved": true
+  },
+  "1275387": {
+    "status": "telegram_sent",
+    "home": "Jacksonville State Gamecocks",
+    "away": "Arkansas Little Rock Trojans",
+    "halftime_score": [
+      35,
+      32
+    ],
+    "database_saved": true
+  },
+  "1275392": {
+    "status": "telegram_sent",
+    "home": "Old Dominion Monarchs",
+    "away": "Drexel Dragons",
+    "halftime_score": [
+      30,
+      31
+    ],
+    "database_saved": true
+  },
+  "1275393": {
+    "status": "telegram_sent",
+    "home": "Penn St Nittany Lions",
+    "away": "Albany Great Danes",
+    "halftime_score": [
+      47,
+      39
+    ],
+    "database_saved": true
+  },
+  "1275394": {
+    "status": "telegram_sent",
+    "home": "Providence Friars",
+    "away": "Stonehill Skyhawks",
+    "halftime_score": [
+      41,
+      28
+    ],
+    "database_saved": true
+  },
+  "1275398": {
+    "status": "telegram_sent",
+    "home": "Troy State Trojans",
+    "away": "Furman Paladins",
+    "halftime_score": [
+      37,
+      34
+    ],
+    "database_saved": true
+  },
+  "1275399": {
+    "status": "telegram_sent",
+    "home": "UCF Knights",
+    "away": "Jacksonville Dolphins",
+    "halftime_score": [
+      48,
+      32
+    ],
+    "database_saved": true
   }
 }
