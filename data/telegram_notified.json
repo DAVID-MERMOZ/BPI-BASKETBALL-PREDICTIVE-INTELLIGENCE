@@ -695,5 +695,35 @@
       39
     ],
     "database_saved": true
+  },
+  "1275397": {
+    "status": "telegram_sent",
+    "home": "Tennessee Volunteers",
+    "away": "Florida State Seminoles",
+    "halftime_score": [
+      49,
+      39
+    ],
+    "database_saved": true
+  },
+  "1275485": {
+    "status": "telegram_sent",
+    "home": "Texas Tech Red Raiders",
+    "away": "Texas Southern Tigers",
+    "halftime_score": [
+      48,
+      29
+    ],
+    "database_saved": true
+  },
+  "1285957": {
+    "status": "telegram_sent",
+    "home": "Santeros de Aguada",
+    "away": "Gallitos de Isabela",
+    "halftime_score": [
+      44,
+      33
+    ],
+    "database_saved": true
   }
 }
