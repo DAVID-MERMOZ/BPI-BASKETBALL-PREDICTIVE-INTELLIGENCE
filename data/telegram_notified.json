@@ -725,5 +725,15 @@
       33
     ],
     "database_saved": true
+  },
+  "1376773": {
+    "status": "telegram_sent",
+    "home": "Pollitas de Isabela",
+    "away": "Criollos de Caguas",
+    "halftime_score": [
+      33,
+      36
+    ],
+    "database_saved": true
   }
 }
