@@ -1,11 +1,15 @@
 name: BPI live halftime monitor
 
 on:
+  # Surveillance automatique avec cadence modérée pour limiter les HTTP 429.
+  schedule:
+    - cron: "*/10 * * * *"
   workflow_dispatch:
   push:
     paths:
       - "scripts/monitor_live.py"
       - "bpi_live_data.py"
+      - ".github/workflows/bpi_live_monitor.yml"
 
 permissions:
   contents: write
@@ -29,11 +33,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: ".github/workflows/bpi_live_monitor.yml"
 
-      - name: Install dependencies
+      - name: Install only live-monitor dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          # Pas besoin de Streamlit, pandas, scikit-learn ou XGBoost
+          # pour le scan LIVE : on installe uniquement les dépendances réellement importées.
+          pip install "numpy>=1.26" "requests>=2.31" "psycopg[binary]>=3.2,<4"
 
       - name: Scan halftime matches and send Telegram alerts
         env:
