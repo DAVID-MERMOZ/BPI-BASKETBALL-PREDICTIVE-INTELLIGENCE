@@ -445,5 +445,45 @@
       25
     ],
     "database_saved": true
+  },
+  "1275383": {
+    "status": "telegram_sent",
+    "home": "East Carolina Pirates",
+    "away": "Richmond Spiders",
+    "halftime_score": [
+      40,
+      46
+    ],
+    "database_saved": true
+  },
+  "1275395": {
+    "status": "telegram_sent",
+    "home": "Purdue Boilermakers",
+    "away": "Iowa Hawkeyes",
+    "halftime_score": [
+      36,
+      33
+    ],
+    "database_saved": true
+  },
+  "1285953": {
+    "status": "telegram_sent",
+    "home": "Gigantes de Carolina Baloncesto",
+    "away": "Grises de Humacao",
+    "halftime_score": [
+      45,
+      40
+    ],
+    "database_saved": true
+  },
+  "1285955": {
+    "status": "telegram_sent",
+    "home": "Mets de Guaynabo Baloncesto",
+    "away": "Trovadores de Comerio",
+    "halftime_score": [
+      45,
+      36
+    ],
+    "database_saved": true
   }
 }
