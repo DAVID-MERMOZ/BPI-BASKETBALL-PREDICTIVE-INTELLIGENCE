@@ -80,6 +80,7 @@ def get_live_matches(api_key):
     return data
 from bpi_storage import init_db, save_prediction, list_predictions, record_final_score, export_database_bytes
 from bpi_postgres import save_live_prediction as save_central_prediction
+from bpi_team_context import collect_team_context, summarize_team_context
 
 st.set_page_config(page_title="BPI V1.0", page_icon="🏀", layout="wide")
 st.title("🏀 BPI V1.0 — Basketball Predictive Intelligence")
@@ -133,6 +134,44 @@ if live_list:
         home, away = selected_home_name, selected_away_name
     status_label = (selected_live.get("status") or {}).get("description") or (selected_live.get("status") or {}).get("type") or "Statut indisponible"
     st.caption(f"Match sélectionné : {home} – {away} · {status_label}")
+
+    if st.button("Collecter la forme et le classement des deux équipes", key="bpi_collect_team_context"):
+        try:
+            api_key = st.secrets.get("DATASPORTSAPI_API_KEY", "")
+            if not api_key:
+                st.warning("Clé API absente : contexte équipe non disponible.")
+            else:
+                # Cache de session : ne pas répéter les appels à chaque rerendu Streamlit.
+                st.session_state["bpi_team_context"] = collect_team_context(selected_live, api_key)
+                st.success("Collecte du contexte terminée (les champs indisponibles restent vides).")
+        except Exception as exc:
+            st.warning(f"Contexte équipe non disponible : {type(exc).__name__}")
+
+team_context = st.session_state.get("bpi_team_context")
+if team_context and selected_live and team_context.get("fixture_id") == selected_live.get("id"):
+    st.markdown("### Forme et classement avant le match")
+    st.caption("Source DataSportsAPI · données rattachées au match sélectionné · aucune valeur manquante n'est inventée.")
+    team_summary = summarize_team_context(team_context)
+    context_rows = []
+    for side, label in (("home", home), ("away", away)):
+        item = team_summary.get(side) or {}
+        recent = item.get("recent_matches") or []
+        context_rows.append({
+            "Équipe": label,
+            "Position": item.get("position_form") if item.get("position_form") is not None else "Non disponible",
+            "Victoires": item.get("wins_form") if item.get("wins_form") is not None else "Non disponible",
+            "Défaites": item.get("losses_form") if item.get("losses_form") is not None else "Non disponible",
+            "Résultats récents": ", ".join(item.get("recent_results") or []) or "Non disponibles",
+            "Matchs historiques": len(recent),
+        })
+    render_simple_table(context_rows)
+    standings_meta = (team_context.get("standings") or {}).get("meta") or {}
+    st.caption("Tableau : " + str(standings_meta.get("group") or "groupe non précisé")
+               + " · sélection : " + str(standings_meta.get("matchedBy") or "non précisée")
+               + " · source : " + str(standings_meta.get("source") or "non précisée"))
+    for warning in team_context.get("warnings") or []:
+        st.warning(warning)
+
 else:
     st.info("Clique sur « Afficher les matchs de basketball en direct » pour charger la liste.")
 
@@ -349,6 +388,7 @@ if st.button("Analyser la deuxième mi-temps", type="primary"):
             "statistiques_mi_temps_exterieur": a,
             "source_donnees": "DataSportsAPI_LIVE" if st.session_state.get("bpi_data_filled", False) else "saisie_manuelle_verifiee",
             "qualite_donnees_avertissements": quality_warnings,
+            "contexte_equipes_avant_prediction": (st.session_state.get("bpi_team_context") or {}) if (st.session_state.get("bpi_team_context") or {}).get("fixture_id") == (st.session_state.get("bpi_live_match") or {}).get("id") else None,
             "simulations": sims, "proba_victoire_domicile_pct": round(home_win, 2) if home_win is not None else None,
             "proba_victoire_exterieur_pct": round(away_win, 2) if away_win is not None else None,
             "score_final_moyen_domicile": round(home_mean, 2),
