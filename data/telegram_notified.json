@@ -735,5 +735,45 @@
       36
     ],
     "database_saved": true
+  },
+  "1275401": {
+    "status": "telegram_sent",
+    "home": "Delaware State Hornets",
+    "away": "New Haven Chargers",
+    "halftime_score": [
+      29,
+      29
+    ],
+    "database_saved": true
+  },
+  "1275402": {
+    "status": "telegram_sent",
+    "home": "Marquette Golden Eagles",
+    "away": "Wagner Seahawks",
+    "halftime_score": [
+      46,
+      21
+    ],
+    "database_saved": true
+  },
+  "1275405": {
+    "status": "telegram_sent",
+    "home": "Western Kentucky Hilltoppers",
+    "away": "Belmont Bruins",
+    "halftime_score": [
+      26,
+      38
+    ],
+    "database_saved": true
+  },
+  "1275486": {
+    "status": "telegram_sent",
+    "home": "Kansas State Wildcats",
+    "away": "Central Arkansas Bears",
+    "halftime_score": [
+      36,
+      19
+    ],
+    "database_saved": true
   }
 }
