@@ -128,7 +128,13 @@ def main():
         )
 
     state = _load_state()
-    matches = get_live_matches(api_key)
+    try:
+        matches = get_live_matches(api_key)
+    except LiveDataError as exc:
+        # Un quota API épuisé n'est pas une panne du code : arrêter proprement,
+        # conserver l'état de déduplication et éviter les retries en boucle.
+        logging.warning("SCAN DIFFÉRÉ : flux LIVE indisponible (%s). Aucun match traité; état conservé.", exc)
+        return
     logging.info("%d match(s) LIVE reçus du fournisseur.", len(matches))
     sent = 0
     halftime_count = 0
