@@ -103,7 +103,7 @@ game_date = st.date_input("Date du match")
 data_verified = st.checkbox("Je confirme que le score et toutes les statistiques saisies proviennent de données réelles vérifiées.", key="data_verified")
 
 st.subheader("Collecte automatique des données LIVE")
-st.caption("Commence par charger le tableau des matchs LIVE. Tu pourras sélectionner directement une rencontre, sans dépendre de la correspondance exacte des noms.")
+st.caption("1) Charge les matchs LIVE. 2) Sélectionne une rencontre. 3) Clique sur Collecter : les statistiques reçues s'affichent dans le tableau et les champs compatibles sont remplis automatiquement.")
 if st.button("Afficher les matchs de basketball en direct"):
     try:
         api_key = st.secrets.get("DATASPORTSAPI_API_KEY", "")
@@ -111,7 +111,7 @@ if st.button("Afficher les matchs de basketball en direct"):
             st.error("Clé API absente. Ajoute DATASPORTSAPI_API_KEY dans les Secrets Streamlit.")
         else:
             st.session_state["bpi_live_list"] = get_live_matches(api_key)
-            st.success(f"{len(st.session_state['bpi_live_list'])} match(s) LIVE renvoyé(s) par le fournisseur.")
+            st.success(f"{len(st.session_state['bpi_live_list'])} match(s) LIVE chargé(s).")
     except LiveDataError as exc:
         st.error(str(exc))
 
@@ -125,63 +125,71 @@ if live_list:
         league = (game.get("league") or {}).get("name") or "Compétition inconnue"
         label = f"{hn} vs {an} — {league} — ID {game.get('id')}"
         live_options[label] = game
-    selected_label = st.selectbox("Sélectionne le match à collecter", list(live_options.keys()))
+    selected_label = st.selectbox("Sélectionne le match", list(live_options.keys()), key="bpi_selected_live_label")
     selected_live = live_options[selected_label]
-    # La sélection LIVE fournit elle-même les noms : aucune saisie manuelle requise.
     selected_home_name = (selected_live.get("home") or {}).get("name")
     selected_away_name = (selected_live.get("away") or {}).get("name")
     if selected_home_name and selected_away_name:
         home, away = selected_home_name, selected_away_name
+    status_label = (selected_live.get("status") or {}).get("description") or (selected_live.get("status") or {}).get("type") or "Statut indisponible"
+    st.caption(f"Match sélectionné : {home} – {away} · {status_label}")
+else:
+    st.info("Clique sur « Afficher les matchs de basketball en direct » pour charger la liste.")
 
-if st.button("Collecter et remplir automatiquement", type="secondary"):
+if st.button("Collecter les données du match sélectionné", type="primary", disabled=selected_live is None):
     try:
         api_key = st.secrets.get("DATASPORTSAPI_API_KEY", "")
         if not api_key:
             st.error("Clé API absente. Ajoute DATASPORTSAPI_API_KEY dans les Secrets Streamlit.")
-        elif selected_live is None and (not home.strip() or not away.strip()):
-            st.error("Sélectionne un match LIVE ou renseigne manuellement les deux équipes.")
         else:
-            live_match = selected_live if selected_live is not None else find_live_match(home, away, api_key)
+            live_match = selected_live
             collection = get_match_statistics_diagnostic(live_match["id"], api_key)
             periods = collection["periods"]
             st.session_state["bpi_live_match"] = live_match
             st.session_state["bpi_live_periods"] = periods
             st.session_state["bpi_live_diagnostic"] = collection["diagnostic"]
+            st.session_state["bpi_data_filled"] = False
+
+            # Préremplir les statistiques Q1+Q2 dès qu'elles sont disponibles.
+            # Le score de mi-temps et l'autorisation de simulation restent conditionnés
+            # à une confirmation explicite de la mi-temps par le fournisseur.
             halftime_confirmed = is_halftime(live_match)
-            if not halftime_confirmed:
-                st.session_state["bpi_live_match"] = live_match
-                st.session_state["bpi_live_periods"] = periods
-                st.warning("Match identifié, mais le statut du fournisseur ne confirme pas la mi-temps. Aucun score ni statistique ne sera prérempli pour éviter d'utiliser des données en cours.")
-            else:
-                first_half = extract_first_half_inputs(periods, allow_all_period=True)
-                # Repère les statistiques optionnelles absentes afin de l'indiquer clairement.
-                source_periods = periods
-                if not all(any(p.get("period") == key for p in periods) for key in ("period1", "period2")):
-                    source_periods = [p for p in periods if p.get("period") == "all"]
-                available_keys = {
-                    item.get("key")
-                    for period in source_periods
-                    for group in (period.get("groups") or [])
-                    for item in (group.get("items") or [])
-                }
-                missing_optional = []
-                for metric, aliases in {
-                    "pertes de balle": {"turnovers", "turnover"},
-                    "rebonds offensifs": {"offensiveRebounds", "offensive_rebounds", "offensive rebounds"},
-                }.items():
-                    if not available_keys.intersection(aliases):
-                        missing_optional.append(metric)
-                st.session_state["bpi_live_missing_optional"] = missing_optional
-                home_score, away_score = current_score(live_match)
-                st.session_state["home_ht"] = home_score
-                st.session_state["away_ht"] = away_score
+            try:
+                first_half = extract_first_half_inputs(periods, allow_all_period=halftime_confirmed)
                 for side, prefix in (("home", "h"), ("away", "a")):
                     for metric, value in first_half[side].items():
-                        st.session_state[f"{prefix}_{metric}"] = value
-                st.session_state["bpi_live_match"] = live_match
-                st.session_state["bpi_live_periods"] = periods
-                st.session_state["bpi_data_filled"] = True
-                st.success("Données LIVE récupérées et champs préremplis. Vérifie-les avant de lancer l'analyse.")
+                        if value is not None:
+                            st.session_state[f"{prefix}_{metric}"] = value
+
+                if halftime_confirmed:
+                    home_score, away_score = current_score(live_match)
+                    st.session_state["home_ht"] = home_score
+                    st.session_state["away_ht"] = away_score
+                    st.session_state["bpi_data_filled"] = True
+                    st.success("Collecte terminée : tableau et score de mi-temps remplis automatiquement.")
+                else:
+                    st.success("Statistiques reçues et tableau rempli. Le score de mi-temps sera rempli lorsque le fournisseur confirmera la pause.")
+            except LiveDataError as exc:
+                st.warning("Le match est bien chargé, mais les statistiques Q1+Q2 ne sont pas encore complètes : " + str(exc))
+                st.info("Les statistiques brutes reçues restent affichées dans le tableau ci-dessous; aucun chiffre manquant n'est inventé.")
+
+            source_periods = periods
+            if not all(any(p.get("period") == key for p in periods) for key in ("period1", "period2")):
+                source_periods = [p for p in periods if p.get("period") == "all"] if halftime_confirmed else periods
+            available_keys = {
+                item.get("key")
+                for period in source_periods
+                for group in (period.get("groups") or [])
+                for item in (group.get("items") or [])
+            }
+            missing_optional = []
+            for metric, aliases in {
+                "pertes de balle": {"turnovers", "turnover"},
+                "rebonds offensifs": {"offensiveRebounds", "offensive_rebounds", "offensive rebounds"},
+            }.items():
+                if not available_keys.intersection(aliases):
+                    missing_optional.append(metric)
+            st.session_state["bpi_live_missing_optional"] = missing_optional
     except LiveDataError as exc:
         st.error(str(exc))
     except Exception as exc:
