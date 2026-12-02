@@ -8,6 +8,7 @@ import logging
 import os
 import sys
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 
 # Permet l’import des modules situés à la racine quand le script est lancé par chemin.
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +32,7 @@ from bpi_postgres import save_live_prediction
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 STATE_PATH = Path("data/telegram_notified.json")
+QUOTA_STATE_PATH = Path("data/api_quota_state.json")
 
 
 def _name(obj):
@@ -65,6 +67,58 @@ def _load_state():
 def _save_state(state):
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _utc_now():
+    return datetime.now(timezone.utc)
+
+
+def _load_quota_state():
+    try:
+        data = json.loads(QUOTA_STATE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {"consecutive_429": 0}
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return {"consecutive_429": 0}
+
+
+def _save_quota_state(state):
+    QUOTA_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    QUOTA_STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
+
+def _quota_cooldown_active(state):
+    retry_at = state.get("retry_after_utc")
+    if not retry_at:
+        return False
+    try:
+        return _utc_now() < datetime.fromisoformat(retry_at)
+    except ValueError:
+        return False
+
+
+def _record_quota_limit(state):
+    count = min(int(state.get("consecutive_429", 0)) + 1, 5)
+    delays = [30, 60, 120, 240, 360]
+    retry_at = _utc_now() + timedelta(minutes=delays[count - 1])
+    state.update({
+        "consecutive_429": count,
+        "retry_after_utc": retry_at.isoformat(),
+        "last_error": "HTTP_429",
+        "updated_at_utc": _utc_now().isoformat(),
+    })
+    _save_quota_state(state)
+    logging.warning("Quota API : pause persistante de %d minutes.", delays[count - 1])
+
+
+def _clear_quota_limit(state):
+    if state.get("consecutive_429") or state.get("retry_after_utc"):
+        _save_quota_state({
+            "consecutive_429": 0,
+            "retry_after_utc": None,
+            "last_error": None,
+            "updated_at_utc": _utc_now().isoformat(),
+        })
+        logging.info("Flux API rétabli : compteur de quota réinitialisé.")
 
 
 def _telegram_send(token, chat_id, message):
@@ -128,11 +182,17 @@ def main():
         )
 
     state = _load_state()
+    quota_state = _load_quota_state()
+    if _quota_cooldown_active(quota_state):
+        logging.info("SCAN ignoré : pause quota active jusqu'à %s UTC.", quota_state.get("retry_after_utc"))
+        return
     try:
         matches = get_live_matches(api_key)
+        _clear_quota_limit(quota_state)
     except LiveDataError as exc:
-        # Un quota API épuisé n'est pas une panne du code : arrêter proprement,
-        # conserver l'état de déduplication et éviter les retries en boucle.
+        message = str(exc).casefold()
+        if "429" in message or "quota" in message or "limite de requêtes" in message:
+            _record_quota_limit(quota_state)
         logging.warning("SCAN DIFFÉRÉ : flux LIVE indisponible (%s). Aucun match traité; état conservé.", exc)
         return
     logging.info("%d match(s) LIVE reçus du fournisseur.", len(matches))
