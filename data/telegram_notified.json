@@ -395,5 +395,15 @@
       32
     ],
     "database_saved": true
+  },
+  "1285212": {
+    "status": "telegram_sent",
+    "home": "St. John's Red Storm",
+    "away": "Columbia Lions",
+    "halftime_score": [
+      43,
+      24
+    ],
+    "database_saved": true
   }
 }
