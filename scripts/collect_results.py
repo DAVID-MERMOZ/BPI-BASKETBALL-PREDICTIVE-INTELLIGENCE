@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
 import psycopg
 
 from bpi_live_data import LiveDataError, get_recent_finished_matches, _norm
+from scripts.monitor_live import _load_quota_state, _quota_cooldown_active, _record_quota_limit, _clear_quota_limit
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
@@ -43,7 +44,19 @@ def collect_results(api_key=None, database_url=None):
 
     # Fenêtre 30 min > intervalle cron 10 min : les fins de matchs sont rattrapées
     # même si un lancement GitHub Actions est légèrement retardé.
-    finished = get_recent_finished_matches(api_key, minutes=30)
+    quota_state = _load_quota_state()
+    if _quota_cooldown_active(quota_state):
+        logging.warning("Collecte des résultats différée : pause API persistante active. Aucune requête envoyée.")
+        return 0, 0
+    try:
+        finished = get_recent_finished_matches(api_key, minutes=30)
+    except LiveDataError as exc:
+        if "quota" in str(exc).casefold() or "429" in str(exc):
+            _record_quota_limit(quota_state)
+            logging.warning("Collecte des résultats différée après limitation API : %s", exc)
+            return 0, 0
+        raise
+    _clear_quota_limit(quota_state)
     logging.info("%d match(s) terminé(s) reçus dans la fenêtre récente.", len(finished))
 
     with psycopg.connect(database_url, connect_timeout=10) as conn:
