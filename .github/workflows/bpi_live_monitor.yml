@@ -7,8 +7,6 @@ on:
       - "scripts/monitor_live.py"
       - "bpi_live_data.py"
       - ".github/workflows/bpi_live_monitor.yml"
-  schedule:
-    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
