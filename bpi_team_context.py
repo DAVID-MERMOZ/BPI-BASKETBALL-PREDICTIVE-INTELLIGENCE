@@ -26,6 +26,8 @@ def collect_team_context(fixture, api_key):
         "season_id": season.get("id"),
         "home_team": (fixture.get("home") or {}).get("name"),
         "away_team": (fixture.get("away") or {}).get("name"),
+        "home_team_id": (fixture.get("home") or {}).get("id"),
+        "away_team_id": (fixture.get("away") or {}).get("id"),
         "form": None,
         "standings": None,
         "warnings": [],
