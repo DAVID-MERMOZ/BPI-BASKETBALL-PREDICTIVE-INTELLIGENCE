@@ -158,7 +158,12 @@ if team_context and selected_live and team_context.get("fixture_id") == selected
         recent = item.get("recent_matches") or []
         context_rows.append({
             "Équipe": label,
-            "Position": item.get("position_form") if item.get("position_form") is not None else "Non disponible",
+            "Position classement": ((item.get("standing") or {}).get("position") or item.get("position_form") or "Non disponible"),
+            "Matchs forme": (item.get("metrics") or {}).get("sample_size", 0),
+            "Pts marqués/match": (item.get("metrics") or {}).get("avg_points_for") if (item.get("metrics") or {}).get("avg_points_for") is not None else "N/D",
+            "Pts encaissés/match": (item.get("metrics") or {}).get("avg_points_against") if (item.get("metrics") or {}).get("avg_points_against") is not None else "N/D",
+            "Différence moyenne": (item.get("metrics") or {}).get("avg_point_diff") if (item.get("metrics") or {}).get("avg_point_diff") is not None else "N/D",
+            "Repos (jours)": (item.get("metrics") or {}).get("rest_days") if (item.get("metrics") or {}).get("rest_days") is not None else "N/D",
             "Victoires": item.get("wins_form") if item.get("wins_form") is not None else "Non disponible",
             "Défaites": item.get("losses_form") if item.get("losses_form") is not None else "Non disponible",
             "Résultats récents": ", ".join(item.get("recent_results") or []) or "Non disponibles",
@@ -347,7 +352,8 @@ if st.button("Analyser la deuxième mi-temps", type="primary"):
             if not data_verified:
                 st.error("Analyse suspendue : confirme explicitement les écarts signalés après vérification auprès de la source.")
                 st.stop()
-        result = simulate_second_half(home_ht, away_ht, h, a, sims)
+        active_team_context = (st.session_state.get("bpi_team_context") or {}) if selected_live and (st.session_state.get("bpi_team_context") or {}).get("fixture_id") == selected_live.get("id") else None
+        result = simulate_second_half(home_ht, away_ht, h, a, sims, team_context=active_team_context)
         # Compatibilité avec une ancienne version du moteur qui ne renvoyait pas total_mean.
         # Normalisation défensive : l'interface reste compatible avec plusieurs schémas du moteur.
         home_mean = result.get("home_mean", float(home_ht))
@@ -420,7 +426,10 @@ if st.button("Analyser la deuxième mi-temps", type="primary"):
                         halftime_home=home_ht,
                         halftime_away=away_ht,
                         stats={"home": h, "away": a, "source": prediction_record["source_donnees"],
-                               "validation_warnings": quality_warnings},
+                               "validation_warnings": quality_warnings,
+                               "team_context": active_team_context,
+                               "context_diagnostics": result.get("context_diagnostics"),
+                               "context_used_for_probability_adjustment": False},
                         prediction=result,
                         database_url=central_url,
                         source="streamlit",
