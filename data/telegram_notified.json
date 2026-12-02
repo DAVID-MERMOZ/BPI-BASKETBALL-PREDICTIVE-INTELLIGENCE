@@ -785,5 +785,25 @@
       82
     ],
     "database_saved": true
+  },
+  "1275403": {
+    "status": "telegram_sent",
+    "home": "Middle Tennessee State Blue Raiders",
+    "away": "Tennessee Tech Golden Eagles",
+    "halftime_score": [
+      31,
+      41
+    ],
+    "database_saved": true
+  },
+  "1275404": {
+    "status": "telegram_sent",
+    "home": "North Carolina Tar Heels",
+    "away": "Arkansas Razorbacks",
+    "halftime_score": [
+      45,
+      40
+    ],
+    "database_saved": true
   }
 }
