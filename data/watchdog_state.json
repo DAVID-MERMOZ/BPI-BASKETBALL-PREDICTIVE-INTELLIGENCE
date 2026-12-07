@@ -1,12 +1,12 @@
 {
   "live_monitor": {
-    "checked_at": "2026-12-07T17:30:13.556170+00:00",
-    "detail": "Dernier run réussi #47878648767, âge=4 min",
+    "checked_at": "2026-12-07T18:35:53.157246+00:00",
+    "detail": "Statut=queued, âge=0 min",
     "issue": null
   },
   "results_collector": {
-    "checked_at": "2026-12-07T17:30:13.556170+00:00",
-    "detail": "Run #47869617742, âge=48 min",
+    "checked_at": "2026-12-07T18:35:53.157246+00:00",
+    "detail": "Run #47881901584, âge=53 min",
     "issue": "Dernière exécution en échec (failure)"
   }
 }
