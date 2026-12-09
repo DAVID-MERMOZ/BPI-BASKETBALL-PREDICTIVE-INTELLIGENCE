@@ -1155,5 +1155,25 @@
       50
     ],
     "database_saved": true
+  },
+  "1319704": {
+    "status": "telegram_sent",
+    "home": "Sam Houston State Bearkats",
+    "away": "Denver Pioneers",
+    "halftime_score": [
+      34,
+      33
+    ],
+    "database_saved": true
+  },
+  "1319762": {
+    "status": "telegram_sent",
+    "home": "Brigham Young Cougars",
+    "away": "Southern Utah Thunderbirds",
+    "halftime_score": [
+      33,
+      22
+    ],
+    "database_saved": true
   }
 }
