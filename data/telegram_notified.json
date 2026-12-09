@@ -825,5 +825,65 @@
       31
     ],
     "database_saved": true
+  },
+  "1322757": {
+    "status": "telegram_sent",
+    "home": "Kagawa Five Arrows",
+    "away": "Tryhoop Okayama",
+    "halftime_score": [
+      36,
+      42
+    ],
+    "database_saved": true
+  },
+  "1322759": {
+    "status": "telegram_sent",
+    "home": "Kumamoto Volters",
+    "away": "Tokyo Hachioji Bee Trains",
+    "halftime_score": [
+      46,
+      44
+    ],
+    "database_saved": true
+  },
+  "1322760": {
+    "status": "telegram_sent",
+    "home": "Niigata Albirex BB",
+    "away": "Bambitious Nara",
+    "halftime_score": [
+      37,
+      27
+    ],
+    "database_saved": true
+  },
+  "1322762": {
+    "status": "telegram_sent",
+    "home": "Tachikawa Dice",
+    "away": "Tokyo United",
+    "halftime_score": [
+      32,
+      48
+    ],
+    "database_saved": true
+  },
+  "1322763": {
+    "status": "telegram_sent",
+    "home": "Tokushima Gambarous",
+    "away": "Veltex Shizuoka",
+    "halftime_score": [
+      36,
+      44
+    ],
+    "database_saved": true
+  },
+  "1322765": {
+    "status": "telegram_sent",
+    "home": "Yokohama Excellence",
+    "away": "Rizing Zephyr Fukuoka",
+    "halftime_score": [
+      48,
+      49
+    ],
+    "database_saved": true
   }
 }
