@@ -43,17 +43,23 @@ def resolve_prediction(match, predictions, max_minutes=180):
     match_start_time_utc and competition.
     """
     provider_id = match.get("id")
-    if provider_id is not None:
-        exact = [p for p in predictions if str(p["fixture_id"]) == str(provider_id)]
-        if len(exact) == 1:
-            return int(exact[0]["fixture_id"]), "exact_id", "Identifiant fournisseur identique."
-        if len(exact) > 1:
-            return None, "ambiguous", "Plusieurs prédictions partagent cet identifiant."
-
     home = _norm(_name(match.get("home")))
     away = _norm(_name(match.get("away")))
     if not home or not away:
         return None, "insufficient", "Noms des équipes absents."
+
+    if provider_id is not None:
+        exact = [p for p in predictions if str(p["fixture_id"]) == str(provider_id)]
+        if len(exact) == 1:
+            p = exact[0]
+            p_home, p_away = _norm(p.get("home_team")), _norm(p.get("away_team"))
+            if (p_home, p_away) == (home, away):
+                return int(p["fixture_id"]), "exact_id", "Identifiant fournisseur identique et équipes concordantes."
+            if (p_home, p_away) == (away, home):
+                return None, "reversed", "Identifiant identique mais ordre domicile/extérieur inversé."
+            return None, "team_mismatch", "Identifiant identique mais noms des équipes discordants."
+        if len(exact) > 1:
+            return None, "ambiguous", "Plusieurs prédictions partagent cet identifiant."
     start = _provider_start(match)
     if start is None:
         return None, "insufficient", "Horaire du match fournisseur absent ou illisible."
