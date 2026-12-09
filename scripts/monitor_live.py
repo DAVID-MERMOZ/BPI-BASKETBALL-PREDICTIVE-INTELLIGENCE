@@ -146,6 +146,12 @@ def _prediction_message(match, home, away, score_h, score_a, stats_h, stats_a, r
     margin = result["home_mean"] - result["away_mean"]
     favorite = home if margin > 0 else away if margin < 0 else "Équilibre"
     quality = "Données complètes" if not warnings else "Données avec réserves : " + " ".join(warnings)
+    ot_line = ""
+    if result.get("home_win_with_ot") is not None:
+        ot_line = (
+            f"Avec prolongations simulées : {result['home_win_with_ot']:.1f}% – "
+            f"{result['away_win_with_ot']:.1f}%\n"
+        )
     return (
         "🏀 BPI — ALERTE MI-TEMPS\n"
         f"{home} {score_h}–{score_a} {away}\n"
@@ -154,6 +160,7 @@ def _prediction_message(match, home, away, score_h, score_a, stats_h, stats_a, r
         f"Équipe projetée en tête : {favorite}\n"
         f"Probabilité simulée victoire domicile : {result['home_win']:.1f}%\n"
         f"Probabilité simulée victoire extérieur : {result['away_win']:.1f}%\n"
+        f"{ot_line}"
         f"Score final moyen simulé : {result['home_mean']:.1f}–{result['away_mean']:.1f}\n"
         f"Total moyen simulé : {total:.1f}\n"
         f"Intervalle central 80% du total : {result['total_p10']:.0f}–{result['total_p90']:.0f}\n\n"

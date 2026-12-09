@@ -43,5 +43,26 @@ class QuotaStateTests(unittest.TestCase):
         self.assertTrue(monitor_live._quota_cooldown_active(reloaded))
 
 
+class TelegramMessageTests(unittest.TestCase):
+    def _result(self, **extra):
+        base = {
+            "total_mean": 160.0, "home_mean": 82.0, "away_mean": 78.0,
+            "home_win": 60.0, "away_win": 37.0, "total_p10": 148, "total_p90": 172,
+        }
+        base.update(extra)
+        return base
+
+    def test_message_includes_overtime_probabilities_when_available(self):
+        msg = monitor_live._prediction_message(
+            {}, "A", "B", 45, 42, {}, {},
+            self._result(home_win_with_ot=61.5, away_win_with_ot=38.5), [],
+        )
+        self.assertIn("Avec prolongations simulées : 61.5% – 38.5%", msg)
+
+    def test_message_still_works_without_overtime_fields(self):
+        msg = monitor_live._prediction_message({}, "A", "B", 45, 42, {}, {}, self._result(), [])
+        self.assertNotIn("prolongations", msg)
+
+
 if __name__ == "__main__":
     unittest.main()
