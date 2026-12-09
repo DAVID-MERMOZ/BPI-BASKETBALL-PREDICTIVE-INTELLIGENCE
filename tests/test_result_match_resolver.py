@@ -20,6 +20,14 @@ class ResultMatchResolverTests(unittest.TestCase):
     def test_fallback_different_provider_id(self):
         self.assertEqual(resolve_prediction(self.match, self.predictions)[0:2], (1001, "teams_time"))
 
+    def test_exact_id_does_not_override_team_mismatch(self):
+        m = dict(self.match, id=1001, home={"name": "Wrong Club"})
+        self.assertEqual(resolve_prediction(m, self.predictions)[1], "team_mismatch")
+
+    def test_exact_id_rejects_reversed_teams(self):
+        m = dict(self.match, id=1001, home={"name": "Away Club"}, away={"name": "Home Club"})
+        self.assertEqual(resolve_prediction(m, self.predictions)[1], "reversed")
+
     def test_reversed_teams_rejected(self):
         m = dict(self.match, home={"name": "Away Club"}, away={"name": "Home Club"})
         self.assertIsNone(resolve_prediction(m, self.predictions)[0])
