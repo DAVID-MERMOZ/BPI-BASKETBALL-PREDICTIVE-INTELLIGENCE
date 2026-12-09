@@ -83,7 +83,7 @@ def _load_quota_state():
 
 def _save_quota_state(state):
     QUOTA_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    QUOTA_STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    QUOTA_STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _quota_cooldown_active(state):

@@ -21,7 +21,7 @@ def render_simple_table(rows):
     columns = list(rows[0].keys())
     def cell(value):
         text = "" if value is None else str(value)
-        return text.replace("|", "\\|").replace("\\n", " ")
+        return text.replace("|", "\\|").replace("\n", " ")
     header = "| " + " | ".join(cell(col) for col in columns) + " |"
     separator = "| " + " | ".join("---" for _ in columns) + " |"
     body = ["| " + " | ".join(cell(row.get(col)) for col in columns) + " |" for row in rows]

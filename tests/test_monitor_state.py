@@ -1,0 +1,47 @@
+import json
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+
+# monitor_live importe psycopg au niveau du module ; ce test ne touche pas la base.
+_stubbed = False
+try:
+    import psycopg  # noqa: F401
+except ModuleNotFoundError:
+    sys.modules["psycopg"] = types.SimpleNamespace(Error=Exception)
+    _stubbed = True
+
+from scripts import monitor_live
+
+if _stubbed:
+    # Ne pas polluer les autres tests qui patchent le vrai module psycopg.
+    del sys.modules["psycopg"]
+
+
+class QuotaStateTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self._original = monitor_live.QUOTA_STATE_PATH
+        monitor_live.QUOTA_STATE_PATH = Path(self._tmp.name) / "api_quota_state.json"
+        self.addCleanup(lambda: setattr(monitor_live, "QUOTA_STATE_PATH", self._original))
+
+    def test_saved_state_is_valid_json_with_real_newline(self):
+        monitor_live._save_quota_state({"consecutive_429": 2})
+        raw = monitor_live.QUOTA_STATE_PATH.read_text(encoding="utf-8")
+        self.assertTrue(raw.endswith("}\n"))
+        self.assertNotIn("\\n", raw)
+        self.assertEqual(json.loads(raw)["consecutive_429"], 2)
+
+    def test_cooldown_survives_a_reload(self):
+        state = {"consecutive_429": 0}
+        monitor_live._record_quota_limit(state)
+        reloaded = monitor_live._load_quota_state()
+        self.assertEqual(reloaded["consecutive_429"], 1)
+        self.assertTrue(monitor_live._quota_cooldown_active(reloaded))
+
+
+if __name__ == "__main__":
+    unittest.main()
