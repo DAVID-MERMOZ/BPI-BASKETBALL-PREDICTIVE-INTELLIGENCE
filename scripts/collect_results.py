@@ -13,6 +13,7 @@ import psycopg
 
 from bpi_live_data import LiveDataError, get_recent_finished_matches, _norm
 from scripts.monitor_live import _load_quota_state, _quota_cooldown_active, _record_quota_limit, _clear_quota_limit
+from scripts.result_match_resolver import resolve_prediction
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
@@ -63,46 +64,42 @@ def collect_results(api_key=None, database_url=None):
         with conn.cursor() as cur:
             cur.execute("""
                 SELECT DISTINCT ON (fixture_id)
-                    fixture_id, home_team, away_team
+                    fixture_id, home_team, away_team, match_start_time_utc, competition
                 FROM public.bpi_predictions
                 ORDER BY fixture_id, created_at_utc ASC
             """)
-            predictions = {
-                int(row[0]): (str(row[1]), str(row[2]))
+            predictions = [
+                {"fixture_id": int(row[0]), "home_team": str(row[1]),
+                 "away_team": str(row[2]), "match_start_time_utc": row[3],
+                 "competition": row[4]}
                 for row in cur.fetchall()
-            }
+            ]
 
             saved = 0
             skipped = 0
             unmatched_finished = 0
             logging.info("%d prédiction(s) distincte(s) disponibles pour rapprochement.", len(predictions))
             for match in finished:
-                fixture_id = match.get("id")
-                if isinstance(fixture_id, bool) or not isinstance(fixture_id, int):
+                provider_id = match.get("id")
+                if isinstance(provider_id, bool) or not isinstance(provider_id, int):
                     skipped += 1
                     continue
-                expected = predictions.get(fixture_id)
-                if expected is None:
-                    unmatched_finished += 1
-                    logging.info("Fixture terminée %s ignorée : aucune prédiction BPI centrale correspondante.", fixture_id)
-                    continue
                 if str(match.get("sport") or "").casefold() != "basketball":
-                    logging.warning("Fixture %s ignorée : sport différent de basketball.", fixture_id)
+                    logging.warning("Fixture fournisseur %s ignorée : sport différent de basketball.", provider_id)
                     skipped += 1
                     continue
 
-                home = _team_name(match.get("home"))
-                away = _team_name(match.get("away"))
-                if not home or not away or (_norm(home), _norm(away)) != (_norm(expected[0]), _norm(expected[1])):
-                    logging.warning("Fixture %s ignorée : équipes ou ordre domicile/extérieur non concordants.", fixture_id)
-                    skipped += 1
+                canonical_id, method, note = resolve_prediction(match, predictions)
+                if canonical_id is None:
+                    unmatched_finished += 1
+                    logging.info("Fixture fournisseur %s non rapprochée (%s) : %s", provider_id, method, note)
                     continue
 
                 home_score = _score(match.get("homeScore"))
                 away_score = _score(match.get("awayScore"))
                 status = match.get("status") or {}
                 if home_score is None or away_score is None or status.get("type") != "finished":
-                    logging.warning("Fixture %s ignorée : statut final ou score incomplet.", fixture_id)
+                    logging.warning("Fixture fournisseur %s ignorée : statut final ou score incomplet.", provider_id)
                     skipped += 1
                     continue
 
@@ -116,14 +113,14 @@ def collect_results(api_key=None, database_url=None):
                     ON CONFLICT (fixture_id) DO NOTHING
                     RETURNING fixture_id
                 """, (
-                    fixture_id, home_score, away_score, str(status.get("type")),
+                    canonical_id, home_score, away_score, str(status.get("type")),
                     json.dumps(match, ensure_ascii=False),
-                    "Statut finished confirmé par DataSportsAPI; fixture_id et ordre des équipes concordent avec la prédiction originale.",
+                    f"Statut finished confirmé par DataSportsAPI; rapprochement {method}. {note} Identifiant fournisseur conservé dans provider_payload: {provider_id}.",
                 ))
                 if cur.fetchone() is not None:
                     saved += 1
-                    logging.info("Résultat final vérifié et enregistré : fixture %s (%s-%s).",
-                                 fixture_id, home_score, away_score)
+                    logging.info("Résultat final vérifié : prédiction BPI %s liée au fixture fournisseur %s (%s-%s) via %s.",
+                                 canonical_id, provider_id, home_score, away_score, method)
 
     logging.info("Collecte terminée : %d résultat(s) ajouté(s), %d entrée(s) ignorée(s), %d match(s) terminé(s) sans prédiction correspondante.", saved, skipped, unmatched_finished)
     return saved, skipped
