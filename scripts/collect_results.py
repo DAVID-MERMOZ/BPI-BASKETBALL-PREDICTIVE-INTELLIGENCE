@@ -93,6 +93,7 @@ def collect_results(api_key=None, database_url=None):
                 if canonical_id is None:
                     unmatched_finished += 1
                     logging.info("Fixture fournisseur %s non rapprochée (%s) : %s", provider_id, method, note)
+                    skipped += 1
                     continue
 
                 home_score = _score(match.get("homeScore"))
