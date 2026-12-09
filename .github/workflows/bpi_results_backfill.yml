@@ -1,0 +1,43 @@
+name: BPI results backfill (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Écrire dans Supabase ? (false = simulation seulement)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bpi-results-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install "requests>=2.31" "psycopg[binary]>=3.2,<4"
+
+      - name: Backfill missing final results
+        env:
+          DATASPORTSAPI_API_KEY: ${{ secrets.DATASPORTSAPI_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ "${{ inputs.apply }}" = "true" ]; then
+            python scripts/backfill_results.py --apply
+          else
+            python scripts/backfill_results.py
+          fi
