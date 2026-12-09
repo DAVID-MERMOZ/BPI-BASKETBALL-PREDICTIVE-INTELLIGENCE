@@ -28,6 +28,19 @@ class SecondHalfSimulationTests(unittest.TestCase):
         self.assertLessEqual(result["total_p10"], result["total_median"])
         self.assertLessEqual(result["total_median"], result["total_p90"])
 
+    def test_overtime_redistributes_ties_and_sums_to_100(self):
+        result = simulate_second_half(
+            45, 45, self.home, self.home, n=10000, seed=7
+        )
+        self.assertGreater(result["tie"], 0)
+        self.assertAlmostEqual(
+            result["home_win_with_ot"] + result["away_win_with_ot"],
+            100.0,
+            places=8,
+        )
+        self.assertGreaterEqual(result["home_win_with_ot"], result["home_win"])
+        self.assertGreaterEqual(result["away_win_with_ot"], result["away_win"])
+
     def test_same_seed_reproduces_same_result(self):
         first = simulate_second_half(
             45, 42, self.home, self.away, n=10000, seed=42

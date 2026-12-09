@@ -14,10 +14,15 @@ def validate_team_stats(stats, side="équipe"):
     missing = [key for key in REQUIRED_STATS if key not in stats or stats[key] is None]
     if missing:
         return [f"{side}: statistiques essentielles manquantes ({', '.join(missing)})."], warnings
+    missing_optional = []
     for key in OPTIONAL_STATS:
         if key not in stats or stats[key] is None:
             warnings.append(f"{side}: {key} indisponible; l'estimation des possessions utilisera une approximation sans correction rebonds offensifs/pertes de balle.")
             stats[key] = 0
+            missing_optional.append(key)
+    # Trace explicite : le 0 ci-dessus sert uniquement au calcul des possessions
+    # et ne doit jamais être relu comme une vraie statistique observée.
+    stats["missing_optional"] = missing_optional
 
     for key in REQUIRED_STATS + OPTIONAL_STATS:
         value = stats[key]

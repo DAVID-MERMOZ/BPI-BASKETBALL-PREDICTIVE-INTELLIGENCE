@@ -38,6 +38,26 @@ def simulate_second_half(home_ht, away_ht, h, a, n=10000, seed=None, team_contex
     away_final = away_ht + a_second
     totals = home_final + away_final
     margins = home_final - away_final
+
+    # Prolongations : un match nul à la fin du temps réglementaire n'existe pas
+    # réellement en basketball. Tirage effectué APRÈS les précédents pour ne pas
+    # modifier les résultats existants à graine égale.
+    # Hypothèse provisoire : prolongation de 5 min ≈ 22 % d'une mi-temps.
+    ot_factor = 0.22
+    tied = margins == 0
+    n_tied = int(tied.sum())
+    home_win_ot = float(np.mean(margins > 0) * 100)
+    away_win_ot = float(np.mean(margins < 0) * 100)
+    if n_tied:
+        ot_pace = pace[tied] * ot_factor
+        h_ot = rng.poisson(ot_pace * h_eff[tied])
+        a_ot = rng.poisson(ot_pace * a_eff[tied])
+        ot_margin = h_ot - a_ot
+        # Égalité persistante après la prolongation (rare) : partage 50/50.
+        home_wins = (ot_margin > 0).sum() + 0.5 * (ot_margin == 0).sum()
+        away_wins = (ot_margin < 0).sum() + 0.5 * (ot_margin == 0).sum()
+        home_win_ot += float(home_wins / n * 100)
+        away_win_ot += float(away_wins / n * 100)
     # Contexte traçable, sans effet sur les probabilités avant backtest.
     context_diagnostics = None
     if team_context:
@@ -64,6 +84,9 @@ def simulate_second_half(home_ht, away_ht, h, a, n=10000, seed=None, team_contex
         "home_win": float(np.mean(margins > 0) * 100),
         "away_win": float(np.mean(margins < 0) * 100),
         "tie": float(np.mean(margins == 0) * 100),
+        "home_win_with_ot": home_win_ot,
+        "away_win_with_ot": away_win_ot,
+        "ot_assumption": "prolongation 5 min ≈ 22% d'une mi-temps, non calibrée",
         "home_mean": float(np.mean(home_final)),
         "away_mean": float(np.mean(away_final)),
         "total_mean": float(np.mean(totals)),

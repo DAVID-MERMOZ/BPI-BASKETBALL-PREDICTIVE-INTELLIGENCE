@@ -25,12 +25,12 @@ WORKFLOWS = {
     "live_monitor": {
         "file": "bpi_live_monitor.yml",
         "label": "Scanner des matchs à la mi-temps",
-        "stale_minutes": 20,
+        "stale_minutes": 35,
     },
     "results_collector": {
         "file": "bpi_results_collector.yml",
         "label": "Collecteur des résultats finaux",
-        "stale_minutes": 30,
+        "stale_minutes": 45,
     },
 }
 

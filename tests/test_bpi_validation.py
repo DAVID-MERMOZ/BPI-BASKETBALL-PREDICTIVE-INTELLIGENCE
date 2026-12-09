@@ -41,6 +41,14 @@ class HalftimeValidationTests(unittest.TestCase):
         self.assertTrue(any("tov indisponible" in w for w in warnings))
         self.assertTrue(any("orb indisponible" in w for w in warnings))
 
+    def test_missing_optional_stats_are_traced_not_hidden_as_zero(self):
+        home = dict(self.home)
+        away = dict(self.away)
+        del home["tov"]
+        validate_halftime_data(29, 24, home, away)
+        self.assertEqual(home["missing_optional"], ["tov"])
+        self.assertEqual(away["missing_optional"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -197,7 +197,9 @@ def extract_first_half_inputs(periods, allow_all_period=False):
                 else:
                     totals[side] += int(round(float(value)))
         for side in ("home", "away"):
-            result[side][target] = 0 if target in optional and missing_optional[side] else totals[side]
+            # None = non transmis par le fournisseur ; bpi_validation le convertit
+            # en 0 de calcul tout en le signalant et en le traçant.
+            result[side][target] = None if target in optional and missing_optional[side] else totals[side]
 
     if missing_required:
         raise LiveDataError(

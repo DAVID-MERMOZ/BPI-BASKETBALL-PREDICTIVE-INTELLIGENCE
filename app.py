@@ -377,6 +377,11 @@ if st.button("Analyser la deuxième mi-temps", type="primary"):
         m1.metric(f"Victoire {home}", f"{home_win:.1f}%" if home_win is not None else "Indisponible")
         m2.metric(f"Victoire {away}", f"{away_win:.1f}%" if away_win is not None else "Indisponible")
         m3.metric("Égalité à la fin du temps réglementaire", f"{tie:.1f}%" if tie is not None else "Indisponible")
+        if result.get("home_win_with_ot") is not None:
+            st.caption(
+                f"Avec prolongations simulées : {home} {result['home_win_with_ot']:.1f}% · "
+                f"{away} {result['away_win_with_ot']:.1f}% (hypothèse de durée non calibrée)."
+            )
         st.subheader("Projection du score final")
         st.write(f"**{home} : {home_mean:.1f} points** · **{away} : {away_mean:.1f} points**")
         st.write(f"Total moyen : **{total_mean:.1f}** · médian : **{total_median:.0f}**")

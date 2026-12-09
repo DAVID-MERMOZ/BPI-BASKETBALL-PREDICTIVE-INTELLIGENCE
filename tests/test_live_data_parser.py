@@ -60,5 +60,23 @@ class LiveBasketballParserTests(unittest.TestCase):
             extract_first_half_inputs([p, period("period2")])
 
 
+    def test_missing_optional_stat_is_none_not_zero(self):
+        periods = [
+            {"period": p, "groups": [{"items": [
+                {"key": "fieldGoalsAttempted", "home": {"value": 10}, "away": {"value": 9}},
+                {"key": "fieldGoalsMade", "home": {"value": 5}, "away": {"value": 4}},
+                {"key": "threePointersAttempted", "home": {"value": 3}, "away": {"value": 2}},
+                {"key": "threePointersMade", "home": {"value": 1}, "away": {"value": 1}},
+                {"key": "freeThrowsMade", "home": {"value": 2}, "away": {"value": 2}},
+                {"key": "freeThrowsAttempted", "home": {"value": 3}, "away": {"value": 2}},
+            ]}]}
+            for p in ("period1", "period2")
+        ]
+        stats = extract_first_half_inputs(periods)
+        self.assertIsNone(stats["home"]["tov"])
+        self.assertIsNone(stats["away"]["orb"])
+        self.assertEqual(stats["home"]["fga"], 20)
+
+
 if __name__ == "__main__":
     unittest.main()
