@@ -885,5 +885,15 @@
       49
     ],
     "database_saved": true
+  },
+  "1781876": {
+    "status": "telegram_sent",
+    "home": "BC Tskhaltubo",
+    "away": "BC Piratebi",
+    "halftime_score": [
+      54,
+      39
+    ],
+    "database_saved": true
   }
 }
