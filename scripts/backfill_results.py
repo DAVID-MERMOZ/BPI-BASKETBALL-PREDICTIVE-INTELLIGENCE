@@ -27,6 +27,10 @@ from bpi_live_data import LiveDataError, _get, _norm
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
+# La limite du forfait semble être par minute : on attend la fenêtre suivante.
+QUOTA_WAIT_SECONDS = 65
+MAX_QUOTA_WAITS = 2
+
 
 def _name(value):
     if isinstance(value, dict):
@@ -66,10 +70,11 @@ def parse_final_result(payload, prediction):
     return home, away, match
 
 
-def backfill(api_key, database_url, apply=False, limit=8, pause=2.0, since="2026-12-02", min_age_hours=4):
+def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="2026-12-02", min_age_hours=4):
     import psycopg
 
     found = rejected = 0
+    quota_stop = False
     with psycopg.connect(database_url, connect_timeout=10) as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -88,14 +93,27 @@ def backfill(api_key, database_url, apply=False, limit=8, pause=2.0, since="2026
             logging.info("%d prédiction(s) sans résultat à examiner (mode %s).",
                          len(pending), "ÉCRITURE" if apply else "SIMULATION")
             for pred in pending:
-                try:
-                    payload = _get(f"/fixtures/{pred['fixture_id']}", api_key)
-                except LiveDataError as exc:
-                    if "quota" in str(exc).casefold() or "429" in str(exc):
-                        logging.warning("Limite API atteinte : arrêt propre. Relancer plus tard.")
+                payload = None
+                for attempt in range(MAX_QUOTA_WAITS + 1):
+                    try:
+                        payload = _get(f"/fixtures/{pred['fixture_id']}", api_key)
                         break
-                    logging.warning("Fixture %s : %s", pred["fixture_id"], exc)
-                    rejected += 1
+                    except LiveDataError as exc:
+                        if "quota" in str(exc).casefold() or "429" in str(exc):
+                            if attempt < MAX_QUOTA_WAITS:
+                                logging.info("Limite API atteinte : attente de %d s puis reprise (%d/%d).",
+                                             QUOTA_WAIT_SECONDS, attempt + 1, MAX_QUOTA_WAITS)
+                                time.sleep(QUOTA_WAIT_SECONDS)
+                                continue
+                            logging.warning("Limite API toujours atteinte : arrêt propre. Relancer plus tard.")
+                            quota_stop = True
+                            break
+                        logging.warning("Fixture %s : %s", pred["fixture_id"], exc)
+                        rejected += 1
+                        break
+                if quota_stop:
+                    break
+                if payload is None:
                     continue
                 home, away, detail = parse_final_result(payload, pred)
                 if home is None:
@@ -129,7 +147,7 @@ def backfill(api_key, database_url, apply=False, limit=8, pause=2.0, since="2026
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true", help="écrire dans Supabase (sinon simulation)")
-    parser.add_argument("--limit", type=int, default=8, help="petit lot par exécution : le quota API est faible")
+    parser.add_argument("--limit", type=int, default=60, help="nombre maximal de matchs par exécution")
     parser.add_argument("--since", default="2026-12-02", help="le forfait DataSportsAPI ne couvre pas les données plus anciennes")
     parser.add_argument("--min-age-hours", type=int, default=4, help="ignore les prédictions récentes : le match est probablement encore en cours")
     args = parser.parse_args()
