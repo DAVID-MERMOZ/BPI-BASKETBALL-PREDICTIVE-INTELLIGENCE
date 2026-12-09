@@ -1085,5 +1085,75 @@
       33
     ],
     "database_saved": true
+  },
+  "1268172": {
+    "status": "telegram_sent",
+    "home": "Nanterre 92",
+    "away": "BC Sabah",
+    "halftime_score": [
+      42,
+      39
+    ],
+    "database_saved": true
+  },
+  "1268173": {
+    "status": "telegram_sent",
+    "home": "Openjobmetis Varese",
+    "away": "Bamberg Baskets",
+    "halftime_score": [
+      35,
+      42
+    ],
+    "database_saved": true
+  },
+  "1160647": {
+    "status": "telegram_sent",
+    "home": "KK Split",
+    "away": "Gladiators Trier",
+    "halftime_score": [
+      35,
+      53
+    ],
+    "database_saved": true
+  },
+  "1322682": {
+    "status": "telegram_sent",
+    "home": "KK TFT Skopje",
+    "away": "KK Podgorica",
+    "halftime_score": [
+      31,
+      59
+    ],
+    "database_saved": true
+  },
+  "1319703": {
+    "status": "telegram_sent",
+    "home": "Weber State Wildcats",
+    "away": "Washington St Cougars",
+    "halftime_score": [
+      42,
+      31
+    ],
+    "database_saved": true
+  },
+  "1880503": {
+    "status": "telegram_sent",
+    "home": "São Paulo Futebol Clube U15",
+    "away": "São José Desportivo U15",
+    "halftime_score": [
+      27,
+      38
+    ],
+    "database_saved": true
+  },
+  "1163449": {
+    "status": "telegram_sent",
+    "home": "Gladsaxe",
+    "away": "Randers Cimbria",
+    "halftime_score": [
+      54,
+      50
+    ],
+    "database_saved": true
   }
 }
