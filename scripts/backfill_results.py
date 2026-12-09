@@ -66,7 +66,7 @@ def parse_final_result(payload, prediction):
     return home, away, match
 
 
-def backfill(api_key, database_url, apply=False, limit=60, pause=1.0):
+def backfill(api_key, database_url, apply=False, limit=8, pause=2.0, since="2026-12-02"):
     import psycopg
 
     found = rejected = 0
@@ -78,9 +78,10 @@ def backfill(api_key, database_url, apply=False, limit=60, pause=1.0):
                 FROM public.bpi_predictions p
                 LEFT JOIN public.bpi_match_results r ON r.fixture_id = p.fixture_id
                 WHERE r.fixture_id IS NULL
+                  AND p.created_at_utc >= %s::timestamptz
                 ORDER BY p.fixture_id, p.created_at_utc ASC
                 LIMIT %s
-            """, (limit,))
+            """, (since, limit))
             pending = [{"fixture_id": int(r[0]), "home_team": str(r[1]), "away_team": str(r[2])}
                        for r in cur.fetchall()]
             logging.info("%d prédiction(s) sans résultat à examiner (mode %s).",
@@ -127,13 +128,14 @@ def backfill(api_key, database_url, apply=False, limit=60, pause=1.0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true", help="écrire dans Supabase (sinon simulation)")
-    parser.add_argument("--limit", type=int, default=60)
+    parser.add_argument("--limit", type=int, default=8, help="petit lot par exécution : le quota API est faible")
+    parser.add_argument("--since", default="2026-12-02", help="le forfait DataSportsAPI ne couvre pas les données plus anciennes")
     args = parser.parse_args()
     api_key = os.getenv("DATASPORTSAPI_API_KEY", "").strip()
     database_url = os.getenv("DATABASE_URL", "").strip()
     if not api_key or not database_url:
         raise SystemExit("Secrets DATASPORTSAPI_API_KEY et DATABASE_URL requis.")
-    backfill(api_key, database_url, apply=args.apply, limit=args.limit)
+    backfill(api_key, database_url, apply=args.apply, limit=args.limit, since=args.since)
 
 
 if __name__ == "__main__":
