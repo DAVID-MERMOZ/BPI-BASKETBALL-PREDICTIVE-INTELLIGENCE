@@ -1005,5 +1005,85 @@
       37
     ],
     "database_saved": true
+  },
+  "1164592": {
+    "status": "telegram_sent",
+    "home": "King Wilki Morskie Szczecin",
+    "away": "Keravnos Strovolou",
+    "halftime_score": [
+      43,
+      33
+    ],
+    "database_saved": true
+  },
+  "1322672": {
+    "status": "telegram_sent",
+    "home": "Dziki Warszawa",
+    "away": "Iraklis BC",
+    "halftime_score": [
+      41,
+      40
+    ],
+    "database_saved": true
+  },
+  "1147104": {
+    "status": "telegram_sent",
+    "home": "SYNTAINICS Mitteldeutscher BC",
+    "away": "BC Jonava Hipocredit",
+    "halftime_score": [
+      49,
+      29
+    ],
+    "database_saved": true
+  },
+  "1856516": {
+    "status": "telegram_sent",
+    "home": "APOEL",
+    "away": "Anagennisi Germasogias",
+    "halftime_score": [
+      13,
+      55
+    ],
+    "database_saved": true
+  },
+  "1322783": {
+    "status": "telegram_sent",
+    "home": "KARA Trutnov",
+    "away": "SBŠ Ostrava",
+    "halftime_score": [
+      34,
+      27
+    ],
+    "database_saved": true
+  },
+  "1322735": {
+    "status": "telegram_sent",
+    "home": "C'Chartres Metropole Basket Feminin",
+    "away": "BC La Tronche Meylan",
+    "halftime_score": [
+      43,
+      23
+    ],
+    "database_saved": true
+  },
+  "1322818": {
+    "status": "telegram_sent",
+    "home": "BKG-Prima",
+    "away": "Cargo Uni Győr",
+    "halftime_score": [
+      26,
+      51
+    ],
+    "database_saved": true
+  },
+  "1322829": {
+    "status": "telegram_sent",
+    "home": "Enea AZS Poznań",
+    "away": "AZS AJP Gorzów Wielkopolski",
+    "halftime_score": [
+      41,
+      33
+    ],
+    "database_saved": true
   }
 }
