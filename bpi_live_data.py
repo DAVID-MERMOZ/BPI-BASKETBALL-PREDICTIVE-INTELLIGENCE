@@ -25,7 +25,7 @@ def _get(path, api_key, params=None):
     except requests.RequestException as exc:
         raise LiveDataError(f"Connexion API impossible : {exc}") from exc
     if response.status_code == 401:
-        raise LiveDataError("Clé DataSportsAPI refusée (HTTP 401). Vérifie la valeur du secret DATASPORTSAPI_API_KEY dans GitHub > Settings > Secrets and variables > Actions.")
+        raise LiveDataError(f"Requête DataSportsAPI refusée (HTTP 401) sur {path}. Le statut seul ne permet pas de conclure que la clé est invalide; vérifier les droits de cet endpoint, le mode d’authentification attendu et le refus côté fournisseur.")
     if response.status_code == 429:
         raise LiveDataError("Quota ou limite de requêtes API atteint. Réessaie plus tard.")
     if response.status_code >= 400:
