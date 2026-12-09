@@ -815,5 +815,15 @@
       55
     ],
     "database_saved": true
+  },
+  "1319699": {
+    "status": "telegram_sent",
+    "home": "Arizona State Sun Devils",
+    "away": "Mercer Bears",
+    "halftime_score": [
+      40,
+      31
+    ],
+    "database_saved": true
   }
 }
