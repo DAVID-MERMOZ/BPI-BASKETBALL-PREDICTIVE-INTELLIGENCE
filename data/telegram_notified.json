@@ -915,5 +915,95 @@
       22
     ],
     "database_saved": true
+  },
+  "1157764": {
+    "status": "telegram_sent",
+    "home": "Trabzonspor",
+    "away": "Rytas Vilnius",
+    "halftime_score": [
+      47,
+      36
+    ],
+    "database_saved": true
+  },
+  "1268188": {
+    "status": "telegram_sent",
+    "home": "KK Kvarner",
+    "away": "KK Alkar Sinj",
+    "halftime_score": [
+      45,
+      39
+    ],
+    "database_saved": true
+  },
+  "1268189": {
+    "status": "telegram_sent",
+    "home": "KK Virtus Zagreb",
+    "away": "KK DepoLink Škrljevo",
+    "halftime_score": [
+      46,
+      46
+    ],
+    "database_saved": true
+  },
+  "1322668": {
+    "status": "telegram_sent",
+    "home": "NHSZ-Szolnoki Olajbányász",
+    "away": "Patrioti Levice",
+    "halftime_score": [
+      50,
+      51
+    ],
+    "database_saved": true
+  },
+  "1322671": {
+    "status": "telegram_sent",
+    "home": "SCM Universitatea Craiova",
+    "away": "Esenler Erokspor",
+    "halftime_score": [
+      49,
+      53
+    ],
+    "database_saved": true
+  },
+  "1163333": {
+    "status": "telegram_sent",
+    "home": "Nitra Blue Wings",
+    "away": "SLUC Nancy Basket",
+    "halftime_score": [
+      35,
+      50
+    ],
+    "database_saved": true
+  },
+  "1147318": {
+    "status": "telegram_sent",
+    "home": "Tartu Ülikool Maks & Moorits",
+    "away": "AEK Larnaca B.C.",
+    "halftime_score": [
+      48,
+      37
+    ],
+    "database_saved": true
+  },
+  "1322674": {
+    "status": "telegram_sent",
+    "home": "Valmiera Glass VIA",
+    "away": "Élan Chalon",
+    "halftime_score": [
+      59,
+      40
+    ],
+    "database_saved": true
+  },
+  "1322675": {
+    "status": "telegram_sent",
+    "home": "Denizli Basket Spor Kulübü",
+    "away": "Lions de Genève pwd by Grand-Saconnex",
+    "halftime_score": [
+      38,
+      37
+    ],
+    "database_saved": true
   }
 }
