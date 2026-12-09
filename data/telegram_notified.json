@@ -905,5 +905,15 @@
       44
     ],
     "database_saved": true
+  },
+  "1304298": {
+    "status": "telegram_sent",
+    "home": "ACS Sepsi SIC",
+    "away": "Sportul Studentesc Bucuresti",
+    "halftime_score": [
+      51,
+      22
+    ],
+    "database_saved": true
   }
 }
