@@ -1571,5 +1571,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T17:41:06.323936+00:00",
     "database_saved": true
+  },
+  "1324920": {
+    "status": "telegram_accepted",
+    "home": "SK Slavia Praha",
+    "away": "BK GAPA Hradec Králové",
+    "halftime_score": [
+      38,
+      29
+    ],
+    "telegram_message_id": 187,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T17:46:09.216868+00:00",
+    "database_saved": true
   }
 }
