@@ -1641,5 +1641,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T18:16:06.680059+00:00",
     "database_saved": true
+  },
+  "1954889": {
+    "status": "telegram_accepted",
+    "home": "BVBS U17",
+    "away": "Drive Academy Elite U17",
+    "halftime_score": [
+      26,
+      49
+    ],
+    "telegram_message_id": 192,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T18:26:10.142153+00:00",
+    "database_saved": true
+  },
+  "1868670": {
+    "status": "telegram_accepted",
+    "home": "Tartu Ülikool/Estiko",
+    "away": "KK Viimsi II",
+    "halftime_score": [
+      35,
+      38
+    ],
+    "telegram_message_id": 193,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T18:26:12.291970+00:00",
+    "database_saved": true
   }
 }
