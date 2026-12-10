@@ -13,6 +13,7 @@ Points de repère :
 import json
 import math
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -85,7 +86,62 @@ def compute_metrics(rows):
     return out
 
 
-def render(m):
+def _normal_cdf(x):
+    return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
+
+
+def compute_halftime_baseline(rows):
+    """Compare le modèle à une règle simple fondée uniquement sur le score à la mi-temps.
+
+    Référence : P(domicile gagne) = Φ(écart_mi-temps / σ), avec un seul paramètre σ
+    ajusté sur les mêmes matchs (avantage accordé à la référence : comparaison prudente).
+    """
+    data = []
+    for r in rows:
+        ht_h, ht_a = r.get("ht_home"), r.get("ht_away")
+        if ht_h is None or ht_a is None or r["final_home"] == r["final_away"]:
+            continue
+        try:
+            prob = home_win_probability(r["pred"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        data.append((prob, ht_h - ht_a, 1.0 if r["final_home"] > r["final_away"] else 0.0))
+    n = len(data)
+    if n < 10:
+        return {"n": n}
+
+    def brier_for(sigma, subset):
+        return sum((_normal_cdf(m / sigma) - o) ** 2 for _, m, o in subset) / len(subset)
+
+    sigma = min((x / 2 for x in range(10, 61)), key=lambda sg: brier_for(sg, data))
+    decided = [(m, o) for _, m, o in data if m != 0]
+    leader_acc = sum((m > 0) == (o == 1.0) for m, o in decided) / len(decided) if decided else None
+    model_brier = sum((p - o) ** 2 for p, _, o in data) / n
+    base_brier = brier_for(sigma, data)
+
+    rng = random.Random(12345)
+    diffs = []
+    for _ in range(2000):
+        sample = [data[rng.randrange(n)] for _ in range(n)]
+        diffs.append(
+            sum((_normal_cdf(m / sigma) - o) ** 2 for _, m, o in sample) / n
+            - sum((p - o) ** 2 for p, _, o in sample) / n
+        )
+    diffs.sort()
+    return {
+        "n": n,
+        "sigma": sigma,
+        "leader_accuracy": leader_acc,
+        "leader_n": len(decided),
+        "model_brier": model_brier,
+        "baseline_brier": base_brier,
+        "skill": 1.0 - model_brier / base_brier if base_brier else None,
+        "diff_low": diffs[int(0.025 * len(diffs))],
+        "diff_high": diffs[int(0.975 * len(diffs)) - 1],
+    }
+
+
+def render(m, base=None):
     if not m.get("n"):
         return "Aucun match vérifié exploitable."
     pct = lambda x: f"{x * 100:.1f} %"
@@ -109,6 +165,19 @@ def render(m):
     ]
     for c in m["calibration"]:
         lines.append(f"- {c['bin']:>8} : {c['n']:>3} matchs, annoncé {pct(c['predicted'])}, observé {pct(c['observed'])}")
+    if base and base.get("sigma"):
+        lines += [
+            "",
+            "### Comparaison avec une règle simple (score à la mi-temps seul)",
+            f"- L'équipe qui mène à la mi-temps gagne dans {pct(base['leader_accuracy'])} des cas "
+            f"({base['leader_n']} matchs sans égalité à la pause)",
+            f"- Brier du modèle : {base['model_brier']:.3f} ; Brier de la règle simple : {base['baseline_brier']:.3f} "
+            f"(σ ajusté = {base['sigma']:.1f} points)",
+            f"- Gain du modèle sur la règle : {pct(base['skill'])} "
+            f"(différence de Brier, intervalle à 95 % : {base['diff_low']:+.3f} à {base['diff_high']:+.3f})",
+            "- Lecture : si l'intervalle contient 0, on ne peut pas affirmer que le modèle fait mieux "
+            "que la règle du score à la mi-temps.",
+        ]
     if m["skipped"]:
         lines += ["", f"{m['skipped']} match(s) écarté(s) (champs manquants ou score nul)."]
     return "\n".join(lines)
@@ -120,17 +189,18 @@ def load_rows(database_url):
     with psycopg.connect(database_url, connect_timeout=10) as conn, conn.cursor() as cur:
         cur.execute("""
             SELECT DISTINCT ON (p.fixture_id)
-                p.prediction_json, r.final_home, r.final_away
+                p.prediction_json, r.final_home, r.final_away, p.halftime_home, p.halftime_away
             FROM public.bpi_predictions p
             JOIN public.bpi_match_results r ON r.fixture_id = p.fixture_id
             WHERE r.verification_status = 'verified'
             ORDER BY p.fixture_id, p.created_at_utc ASC
         """)
         rows = []
-        for pred, fh, fa in cur.fetchall():
+        for pred, fh, fa, hth, hta in cur.fetchall():
             if isinstance(pred, str):
                 pred = json.loads(pred)
-            rows.append({"pred": pred, "final_home": int(fh), "final_away": int(fa)})
+            rows.append({"pred": pred, "final_home": int(fh), "final_away": int(fa),
+                         "ht_home": hth, "ht_away": hta})
     return rows
 
 
@@ -138,7 +208,8 @@ def main():
     database_url = os.getenv("DATABASE_URL", "").strip()
     if not database_url:
         raise SystemExit("Secret DATABASE_URL requis.")
-    text = render(compute_metrics(load_rows(database_url)))
+    rows = load_rows(database_url)
+    text = render(compute_metrics(rows), compute_halftime_baseline(rows))
     print(text)
     summary = os.getenv("GITHUB_STEP_SUMMARY")
     if summary:
