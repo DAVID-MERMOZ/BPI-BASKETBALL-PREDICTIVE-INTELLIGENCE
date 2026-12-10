@@ -198,6 +198,30 @@ def render(res):
     return "\n".join(lines)
 
 
+def _validated_replay_stats(stats):
+    """Return a copy with finite, nonnegative integer inputs, or None if incomplete.
+
+    Missing optional statistics are not replaced with zero: those fixtures are
+    excluded from replay so the research benchmark follows production validation.
+    """
+    if not isinstance(stats, dict):
+        return None
+    clean = {}
+    for side in ("home", "away"):
+        values = stats.get(side)
+        if not isinstance(values, dict):
+            return None
+        clean[side] = {}
+        for key in ("fga", "orb", "tov", "fta"):
+            value = values.get(key)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                return None
+            if not math.isfinite(value) or value < 0 or int(value) != value:
+                return None
+            clean[side][key] = float(value)
+    return clean
+
+
 def load_matches(database_url):
     import psycopg
 
@@ -214,13 +238,8 @@ def load_matches(database_url):
         for stats, hh, ha, fh, fa in cur.fetchall():
             if isinstance(stats, str):
                 stats = json.loads(stats)
-            try:
-                for side in ("home", "away"):
-                    for key in ("fga", "orb", "tov", "fta"):
-                        stats[side][key] = float(stats[side][key] or 0)
-            except (KeyError, TypeError, ValueError):
-                continue
-            if fh == fa:
+            stats = _validated_replay_stats(stats)
+            if stats is None or fh == fa:
                 continue
             matches.append({"stats": stats, "ht_home": int(hh), "ht_away": int(ha),
                             "final_home": int(fh), "final_away": int(fa)})
