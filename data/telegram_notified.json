@@ -1375,5 +1375,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T14:46:14.455364+00:00",
     "database_saved": true
+  },
+  "2071014": {
+    "status": "telegram_accepted",
+    "home": "São Paulo Futebol Clube U15",
+    "away": "Botafogo U15",
+    "halftime_score": [
+      24,
+      37
+    ],
+    "telegram_message_id": 173,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T14:51:06.683210+00:00",
+    "database_saved": true
   }
 }
