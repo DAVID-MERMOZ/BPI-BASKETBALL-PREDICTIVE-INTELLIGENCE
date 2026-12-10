@@ -1389,5 +1389,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T14:51:06.683210+00:00",
     "database_saved": true
+  },
+  "1992302": {
+    "status": "telegram_accepted",
+    "home": "South Africa U16",
+    "away": "Mozambique U16",
+    "halftime_score": [
+      17,
+      38
+    ],
+    "telegram_message_id": 174,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T15:01:06.319455+00:00",
+    "database_saved": true
   }
 }
