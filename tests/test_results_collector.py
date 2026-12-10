@@ -107,7 +107,7 @@ class FinalResultCollectorTests(unittest.TestCase):
         cursor = MagicMock()
         connect.return_value.__enter__.return_value = connection
         connection.cursor.return_value.__enter__.return_value = cursor
-        cursor.fetchall.return_value = [(123, "Home Club", "Away Club", None, None)]
+        cursor.fetchall.side_effect = [[(123, "Home Club", "Away Club", None, None)], []]
         get_finished.return_value = [{
             "id": 123,
             "sport": "basketball",
