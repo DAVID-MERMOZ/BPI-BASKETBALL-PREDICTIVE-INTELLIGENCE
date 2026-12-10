@@ -1333,5 +1333,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T12:56:06.348147+00:00",
     "database_saved": true
+  },
+  "1324706": {
+    "status": "telegram_accepted",
+    "home": "Csu Politehnica Timisoara",
+    "away": "Municipal Targoviste",
+    "halftime_score": [
+      25,
+      39
+    ],
+    "telegram_message_id": 170,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T13:36:11.493351+00:00",
+    "database_saved": true
   }
 }
