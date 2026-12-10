@@ -1,4 +1,7 @@
 import unittest
+from unittest.mock import patch
+
+import bpi_live_data
 
 from bpi_live_data import is_halftime, status_label
 
@@ -28,6 +31,15 @@ class StatusNormalizationTests(unittest.TestCase):
 
     def test_finished_status_can_be_normalized(self):
         self.assertIn("finished", status_label({"status": {"type": "finished"}}).casefold())
+
+    @patch("bpi_live_data._get")
+    def test_unfinished_is_not_returned_as_finished(self, mocked_get):
+        mocked_get.return_value = {"data": [
+            {"status": {"type": "finished"}, "id": 1},
+            {"status": {"type": "unfinished"}, "id": 2},
+        ]}
+        results = bpi_live_data.get_recent_finished_matches("fake-key")
+        self.assertEqual([match["id"] for match in results], [1])
 
 
 if __name__ == "__main__":
