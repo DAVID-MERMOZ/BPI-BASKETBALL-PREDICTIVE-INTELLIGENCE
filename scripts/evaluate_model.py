@@ -141,7 +141,72 @@ def compute_halftime_baseline(rows):
     }
 
 
-def render(m, base=None):
+def _ols(xs, ys):
+    """Régression linéaire simple y = a + b·x (retourne a, b)."""
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    var = sum((x - mx) ** 2 for x in xs)
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / var if var else 0.0
+    return my - b * mx, b
+
+
+def _mae_diff_ci(model_err, base_err, seed=2024):
+    """Intervalle bootstrap à 95 % de MAE(modèle) - MAE(référence) ; négatif = modèle meilleur."""
+    n = len(model_err)
+    rng = random.Random(seed)
+    diffs = []
+    for _ in range(2000):
+        idx = [rng.randrange(n) for _ in range(n)]
+        diffs.append(sum(model_err[i] for i in idx) / n - sum(base_err[i] for i in idx) / n)
+    diffs.sort()
+    return diffs[int(0.025 * len(diffs))], diffs[int(0.975 * len(diffs)) - 1]
+
+
+def compute_score_baselines(rows):
+    """Total de points et écart de score : modèle contre références fondées sur la mi-temps.
+
+    Références (paramètres ajustés sur les mêmes matchs : avantage à la référence) :
+    - total  : « 2 × total de la mi-temps » (sans paramètre) et régression a + b·total_mi-temps ;
+    - écart  : « écart final = écart à la mi-temps » et régression a + b·écart_mi-temps.
+    """
+    data = []
+    for r in rows:
+        if r.get("ht_home") is None or r.get("ht_away") is None:
+            continue
+        try:
+            pred = r["pred"]
+            data.append((
+                float(pred["total_mean"]), float(pred["home_mean"]) - float(pred["away_mean"]),
+                r["ht_home"] + r["ht_away"], r["ht_home"] - r["ht_away"],
+                r["final_home"] + r["final_away"], r["final_home"] - r["final_away"],
+            ))
+        except (KeyError, TypeError, ValueError):
+            continue
+    n = len(data)
+    if n < 10:
+        return {"n": n}
+    m_tot, m_mar, h_tot, h_mar, f_tot, f_mar = zip(*data)
+
+    a_t, b_t = _ols(h_tot, f_tot)
+    a_m, b_m = _ols(h_mar, f_mar)
+    err = lambda pred, actual: [abs(p - a) for p, a in zip(pred, actual)]
+    e_model_t = err(m_tot, f_tot)
+    e_double = err([2 * x for x in h_tot], f_tot)
+    e_ols_t = err([a_t + b_t * x for x in h_tot], f_tot)
+    e_model_m = err(m_mar, f_mar)
+    e_same = err(h_mar, f_mar)
+    e_ols_m = err([a_m + b_m * x for x in h_mar], f_mar)
+    mean = lambda v: sum(v) / len(v)
+    return {
+        "n": n,
+        "total_model": mean(e_model_t), "total_double": mean(e_double), "total_ols": mean(e_ols_t),
+        "total_ci": _mae_diff_ci(e_model_t, e_ols_t),
+        "margin_model": mean(e_model_m), "margin_same": mean(e_same), "margin_ols": mean(e_ols_m),
+        "margin_ci": _mae_diff_ci(e_model_m, e_ols_m),
+    }
+
+
+def render(m, base=None, scores=None):
     if not m.get("n"):
         return "Aucun match vérifié exploitable."
     pct = lambda x: f"{x * 100:.1f} %"
@@ -178,6 +243,24 @@ def render(m, base=None):
             "- Lecture : si l'intervalle contient 0, on ne peut pas affirmer que le modèle fait mieux "
             "que la règle du score à la mi-temps.",
         ]
+    if scores and scores.get("total_model") is not None:
+        verdict = lambda lo, hi: (
+            "le modèle fait mieux" if hi < 0 else
+            "la référence fait mieux" if lo > 0 else
+            "pas de différence démontrable"
+        )
+        lines += [
+            "",
+            "### Total de points et écart de score contre des références simples",
+            f"- Total, erreur moyenne : modèle {scores['total_model']:.1f} ; « 2 × total mi-temps » "
+            f"{scores['total_double']:.1f} ; régression sur la mi-temps {scores['total_ols']:.1f}",
+            f"  Différence modèle - régression : IC 95 % {scores['total_ci'][0]:+.1f} à {scores['total_ci'][1]:+.1f} "
+            f"→ {verdict(*scores['total_ci'])}",
+            f"- Écart de score, erreur moyenne : modèle {scores['margin_model']:.1f} ; « écart final = écart mi-temps » "
+            f"{scores['margin_same']:.1f} ; régression sur la mi-temps {scores['margin_ols']:.1f}",
+            f"  Différence modèle - régression : IC 95 % {scores['margin_ci'][0]:+.1f} à {scores['margin_ci'][1]:+.1f} "
+            f"→ {verdict(*scores['margin_ci'])}",
+        ]
     if m["skipped"]:
         lines += ["", f"{m['skipped']} match(s) écarté(s) (champs manquants ou score nul)."]
     return "\n".join(lines)
@@ -209,7 +292,7 @@ def main():
     if not database_url:
         raise SystemExit("Secret DATABASE_URL requis.")
     rows = load_rows(database_url)
-    text = render(compute_metrics(rows), compute_halftime_baseline(rows))
+    text = render(compute_metrics(rows), compute_halftime_baseline(rows), compute_score_baselines(rows))
     print(text)
     summary = os.getenv("GITHUB_STEP_SUMMARY")
     if summary:

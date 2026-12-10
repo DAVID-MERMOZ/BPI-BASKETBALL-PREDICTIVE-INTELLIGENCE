@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.evaluate_model import compute_halftime_baseline, compute_metrics, home_win_probability, render
+from scripts.evaluate_model import compute_score_baselines, compute_halftime_baseline, compute_metrics, home_win_probability, render
 
 
 def row(home_win, fh, fa, total_mean=160, p10=145, p90=175, ot=None):
@@ -58,6 +58,35 @@ class HalftimeBaselineTests(unittest.TestCase):
     def test_baseline_skipped_when_too_few_matches(self):
         self.assertEqual(compute_halftime_baseline(self._rows(5))["n"], 5)
         self.assertNotIn("règle simple", render(compute_metrics(self._rows(5)), compute_halftime_baseline(self._rows(5))))
+
+
+class ScoreBaselineTests(unittest.TestCase):
+    def _rows(self, model_total_error):
+        rows = []
+        for i in range(30):
+            ht_h, ht_a = 40 + i % 5, 38 + i % 3
+            fin_h, fin_a = ht_h + 41, ht_a + 39          # total final = 2 × total mi-temps + 4... déterministe
+            r = row(60, fin_h, fin_a, total_mean=(fin_h + fin_a) + model_total_error)
+            r["pred"]["home_mean"], r["pred"]["away_mean"] = fin_h, fin_a   # écart parfait
+            r["ht_home"], r["ht_away"] = ht_h, ht_a
+            rows.append(r)
+        return rows
+
+    def test_accurate_model_beats_baselines_with_ci_below_zero(self):
+        s = compute_score_baselines(self._rows(0))
+        self.assertAlmostEqual(s["total_model"], 0.0)
+        self.assertAlmostEqual(s["margin_model"], 0.0)
+        self.assertLess(s["margin_ci"][1], 0.0 + 1e-9)
+        text = render(compute_metrics(self._rows(0)), None, s)
+        self.assertIn("références simples", text)
+
+    def test_biased_model_total_is_worse_than_regression(self):
+        s = compute_score_baselines(self._rows(15))
+        self.assertGreater(s["total_model"], s["total_ols"])
+        self.assertGreater(s["total_ci"][0], 0.0)
+
+    def test_too_few_matches_returns_only_count(self):
+        self.assertEqual(compute_score_baselines(self._rows(0)[:5]), {"n": 5})
 
 
 if __name__ == "__main__":
