@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 from scripts.collect_results import collect_results, _score
 
@@ -33,10 +33,10 @@ class FinalResultCollectorTests(unittest.TestCase):
         saved, skipped = collect_results("api-key", "postgresql://test")
 
         self.assertEqual((saved, skipped), (1, 0))
-        insert_sql = cursor.execute.call_args_list[1].args[0]
-        self.assertIn("INSERT INTO public.bpi_match_results", insert_sql)
-        self.assertIn("ON CONFLICT (fixture_id) DO NOTHING", insert_sql)
-        self.assertEqual(cursor.execute.call_args_list[1].args[1][0:3], (123, 91, 87))
+        insert_call = next(item for item in cursor.execute.call_args_list
+                           if "INSERT INTO public.bpi_match_results" in item.args[0])
+        self.assertIn("ON CONFLICT (fixture_id) DO NOTHING", insert_call.args[0])
+        self.assertEqual(insert_call.args[1][0:3], (123, 91, 87))
 
     @patch("scripts.collect_results.get_recent_finished_matches")
     @patch("scripts.collect_results.psycopg.connect")
@@ -121,7 +121,8 @@ class FinalResultCollectorTests(unittest.TestCase):
         saved, skipped = collect_results("api-key", "postgresql://test")
 
         self.assertEqual((saved, skipped), (0, 1))
-        self.assertEqual(cursor.execute.call_count, 1)  # SELECT only
+        self.assertTrue(any("INSERT INTO public.bpi_unmatched_provider_results" in item.args[0]
+                            for item in cursor.execute.call_args_list))
 
 
 if __name__ == "__main__":
