@@ -206,7 +206,66 @@ def compute_score_baselines(rows):
     }
 
 
-def render(m, base=None, scores=None):
+MIN_GROUP = 8
+
+
+def compute_by_competition(rows):
+    """Découpe par compétition : modèle contre régressions de référence ajustées sur l'ensemble.
+
+    Les références (σ du vainqueur, régressions du total et de l'écart) sont ajustées
+    une seule fois sur tous les matchs, puis appliquées à chaque groupe.
+    Les compétitions de moins de MIN_GROUP matchs sont regroupées dans « Autres ».
+    """
+    data = []
+    for r in rows:
+        if r.get("ht_home") is None or r.get("ht_away") is None or r["final_home"] == r["final_away"]:
+            continue
+        try:
+            pred = r["pred"]
+            data.append({
+                "comp": (r.get("competition") or "Inconnue").strip() or "Inconnue",
+                "prob": home_win_probability(pred),
+                "m_tot": float(pred["total_mean"]),
+                "m_mar": float(pred["home_mean"]) - float(pred["away_mean"]),
+                "h_tot": r["ht_home"] + r["ht_away"], "h_mar": r["ht_home"] - r["ht_away"],
+                "f_tot": r["final_home"] + r["final_away"], "f_mar": r["final_home"] - r["final_away"],
+            })
+        except (KeyError, TypeError, ValueError):
+            continue
+    n = len(data)
+    if n < 2 * MIN_GROUP:
+        return []
+    sigma = min((x / 2 for x in range(10, 61)),
+                key=lambda sg: sum((_normal_cdf(d["h_mar"] / sg) - (d["f_mar"] > 0)) ** 2 for d in data))
+    a_t, b_t = _ols([d["h_tot"] for d in data], [d["f_tot"] for d in data])
+    a_m, b_m = _ols([d["h_mar"] for d in data], [d["f_mar"] for d in data])
+
+    groups = {}
+    for d in data:
+        groups.setdefault(d["comp"], []).append(d)
+    big = {k: v for k, v in groups.items() if len(v) >= MIN_GROUP}
+    other = [d for k, v in groups.items() if len(v) < MIN_GROUP for d in v]
+    if len(other) >= MIN_GROUP:
+        big["Autres (petites compétitions)"] = other
+
+    out = []
+    for name, g in big.items():
+        k = len(g)
+        mean = lambda v: sum(v) / len(v)
+        out.append({
+            "competition": name, "n": k,
+            "brier_model": mean([(d["prob"] - (d["f_mar"] > 0)) ** 2 for d in g]),
+            "brier_base": mean([(_normal_cdf(d["h_mar"] / sigma) - (d["f_mar"] > 0)) ** 2 for d in g]),
+            "total_model": mean([abs(d["m_tot"] - d["f_tot"]) for d in g]),
+            "total_base": mean([abs(a_t + b_t * d["h_tot"] - d["f_tot"]) for d in g]),
+            "total_bias": mean([d["f_tot"] - d["m_tot"] for d in g]),
+            "margin_model": mean([abs(d["m_mar"] - d["f_mar"]) for d in g]),
+            "margin_base": mean([abs(a_m + b_m * d["h_mar"] - d["f_mar"]) for d in g]),
+        })
+    return sorted(out, key=lambda x: -x["n"])
+
+
+def render(m, base=None, scores=None, by_comp=None):
     if not m.get("n"):
         return "Aucun match vérifié exploitable."
     pct = lambda x: f"{x * 100:.1f} %"
@@ -261,6 +320,18 @@ def render(m, base=None, scores=None):
             f"  Différence modèle - régression : IC 95 % {scores['margin_ci'][0]:+.1f} à {scores['margin_ci'][1]:+.1f} "
             f"→ {verdict(*scores['margin_ci'])}",
         ]
+    if by_comp:
+        lines += [
+            "",
+            "### Par compétition (M = modèle, R = régression de référence ; erreurs en points)",
+        ]
+        for c in by_comp:
+            lines.append(
+                f"- {c['competition']} ({c['n']} matchs) : Brier M {c['brier_model']:.3f} / R {c['brier_base']:.3f} ; "
+                f"total M {c['total_model']:.1f} / R {c['total_base']:.1f} (biais {c['total_bias']:+.1f}) ; "
+                f"écart M {c['margin_model']:.1f} / R {c['margin_base']:.1f}"
+            )
+        lines.append("- Attention : chaque groupe compte peu de matchs ; seuls les écarts nets sont à prendre au sérieux.")
     if m["skipped"]:
         lines += ["", f"{m['skipped']} match(s) écarté(s) (champs manquants ou score nul)."]
     return "\n".join(lines)
@@ -272,18 +343,18 @@ def load_rows(database_url):
     with psycopg.connect(database_url, connect_timeout=10) as conn, conn.cursor() as cur:
         cur.execute("""
             SELECT DISTINCT ON (p.fixture_id)
-                p.prediction_json, r.final_home, r.final_away, p.halftime_home, p.halftime_away
+                p.prediction_json, r.final_home, r.final_away, p.halftime_home, p.halftime_away, p.competition
             FROM public.bpi_predictions p
             JOIN public.bpi_match_results r ON r.fixture_id = p.fixture_id
             WHERE r.verification_status = 'verified'
             ORDER BY p.fixture_id, p.created_at_utc ASC
         """)
         rows = []
-        for pred, fh, fa, hth, hta in cur.fetchall():
+        for pred, fh, fa, hth, hta, comp in cur.fetchall():
             if isinstance(pred, str):
                 pred = json.loads(pred)
             rows.append({"pred": pred, "final_home": int(fh), "final_away": int(fa),
-                         "ht_home": hth, "ht_away": hta})
+                         "ht_home": hth, "ht_away": hta, "competition": comp})
     return rows
 
 
@@ -292,7 +363,8 @@ def main():
     if not database_url:
         raise SystemExit("Secret DATABASE_URL requis.")
     rows = load_rows(database_url)
-    text = render(compute_metrics(rows), compute_halftime_baseline(rows), compute_score_baselines(rows))
+    text = render(compute_metrics(rows), compute_halftime_baseline(rows), compute_score_baselines(rows),
+                  compute_by_competition(rows))
     print(text)
     summary = os.getenv("GITHUB_STEP_SUMMARY")
     if summary:

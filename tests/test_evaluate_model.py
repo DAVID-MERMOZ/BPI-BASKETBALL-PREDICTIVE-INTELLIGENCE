@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.evaluate_model import compute_score_baselines, compute_halftime_baseline, compute_metrics, home_win_probability, render
+from scripts.evaluate_model import compute_by_competition, compute_score_baselines, compute_halftime_baseline, compute_metrics, home_win_probability, render
 
 
 def row(home_win, fh, fa, total_mean=160, p10=145, p90=175, ot=None):
@@ -87,6 +87,29 @@ class ScoreBaselineTests(unittest.TestCase):
 
     def test_too_few_matches_returns_only_count(self):
         self.assertEqual(compute_score_baselines(self._rows(0)[:5]), {"n": 5})
+
+
+class ByCompetitionTests(unittest.TestCase):
+    def _rows(self):
+        rows = []
+        for comp, count in (("NCAA", 20), ("NBA", 12), ("Rare", 2), ("Rare2", 3)):
+            for i in range(count):
+                r = row(60, 90 + i, 80, total_mean=170 + i)
+                r["ht_home"], r["ht_away"] = 45, 40 + i % 4
+                r["competition"] = comp
+                rows.append(r)
+        return rows
+
+    def test_groups_large_competitions_and_merges_small_ones(self):
+        groups = compute_by_competition(self._rows())
+        names = [g["competition"] for g in groups]
+        self.assertEqual(names[:2], ["NCAA", "NBA"])
+        self.assertNotIn("Rare", names)
+        self.assertEqual(sum(g["n"] for g in groups if g["competition"].startswith("Autres")), 0)
+        self.assertIn("Par compétition", render(compute_metrics(self._rows()), None, None, groups))
+
+    def test_too_little_data_returns_empty(self):
+        self.assertEqual(compute_by_competition(self._rows()[:10]), [])
 
 
 if __name__ == "__main__":
