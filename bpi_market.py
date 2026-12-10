@@ -185,6 +185,8 @@ class MarketOddsSession:
         except MarketOddsError as exc:
             if "401" in str(exc) or "429" in str(exc):
                 self.disabled_reason = str(exc)
+            else:
+                self.cache[sport] = []  # sport hors saison : inutile de réinterroger à chaque match
             return {**base, "status": "ODDS_UNAVAILABLE", "reason": str(exc), "sport_key": sport}
         found = match_event(events, home, away)
         if not found:
