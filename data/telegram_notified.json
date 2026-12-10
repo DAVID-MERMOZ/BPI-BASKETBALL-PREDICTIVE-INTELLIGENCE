@@ -1809,5 +1809,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T19:56:06.403564+00:00",
     "database_saved": true
+  },
+  "1323088": {
+    "status": "telegram_accepted",
+    "home": "Höttur",
+    "away": "UMF Njardvik",
+    "halftime_score": [
+      41,
+      42
+    ],
+    "telegram_message_id": 205,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T20:01:09.841575+00:00",
+    "database_saved": true
   }
 }
