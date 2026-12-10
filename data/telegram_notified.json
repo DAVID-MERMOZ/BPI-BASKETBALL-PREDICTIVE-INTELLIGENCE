@@ -1347,5 +1347,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T13:36:11.493351+00:00",
     "database_saved": true
+  },
+  "1868695": {
+    "status": "telegram_accepted",
+    "home": "Fukien",
+    "away": "Happy Valley AA",
+    "halftime_score": [
+      32,
+      41
+    ],
+    "telegram_message_id": 171,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T13:51:10.314771+00:00",
+    "database_saved": true
   }
 }
