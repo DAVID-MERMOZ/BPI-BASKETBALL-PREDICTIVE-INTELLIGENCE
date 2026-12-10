@@ -1823,5 +1823,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T20:01:09.841575+00:00",
     "database_saved": true
+  },
+  "1323089": {
+    "status": "telegram_accepted",
+    "home": "Keflavik",
+    "away": "Valur Reykjavik",
+    "halftime_score": [
+      47,
+      42
+    ],
+    "telegram_message_id": 206,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T20:06:10.141309+00:00",
+    "database_saved": true
+  },
+  "1323090": {
+    "status": "telegram_accepted",
+    "home": "Álftanes",
+    "away": "Armann",
+    "halftime_score": [
+      50,
+      42
+    ],
+    "telegram_message_id": 207,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T20:06:12.142513+00:00",
+    "database_saved": true
   }
 }
