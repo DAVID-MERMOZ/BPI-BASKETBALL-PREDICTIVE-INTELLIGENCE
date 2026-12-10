@@ -128,8 +128,15 @@ def collect_results(api_key=None, database_url=None):
 
 
 if __name__ == "__main__":
+    failed = False
     try:
         collect_results()
     except (LiveDataError, psycopg.Error, RuntimeError, ValueError) as exc:
         logging.error("Collecteur de résultats interrompu : %s", exc)
+        failed = True
+    # Rattrapage des matchs que la fenêtre de 30 minutes n'a pas vus (lancements GitHub espacés).
+    if not _quota_cooldown_active(_load_quota_state()):
+        from scripts.backfill_results import run_catch_up
+        run_catch_up(os.getenv("DATASPORTSAPI_API_KEY", "").strip(), os.getenv("DATABASE_URL", "").strip())
+    if failed:
         raise SystemExit(1)

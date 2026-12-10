@@ -17,6 +17,7 @@ import logging
 import os
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,8 +71,20 @@ def parse_final_result(payload, prediction):
     return home, away, match
 
 
-def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="2026-12-02", min_age_hours=4):
+def _since_value(since, since_hours, now=None):
+    """Date plancher des prédictions à examiner : fenêtre glissante si since_hours est fourni."""
+    if since_hours is not None:
+        return ((now or datetime.now(timezone.utc)) - timedelta(hours=since_hours)).isoformat()
+    return since
+
+
+def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="2026-12-02", min_age_hours=4,
+             since_hours=None, max_quota_waits=None):
     import psycopg
+
+    if max_quota_waits is None:
+        max_quota_waits = MAX_QUOTA_WAITS
+    since = _since_value(since, since_hours)
 
     found = rejected = 0
     quota_stop = False
@@ -94,15 +107,15 @@ def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="202
                          len(pending), "ÉCRITURE" if apply else "SIMULATION")
             for pred in pending:
                 payload = None
-                for attempt in range(MAX_QUOTA_WAITS + 1):
+                for attempt in range(max_quota_waits + 1):
                     try:
                         payload = _get(f"/fixtures/{pred['fixture_id']}", api_key)
                         break
                     except LiveDataError as exc:
                         if "quota" in str(exc).casefold() or "429" in str(exc):
-                            if attempt < MAX_QUOTA_WAITS:
+                            if attempt < max_quota_waits:
                                 logging.info("Limite API atteinte : attente de %d s puis reprise (%d/%d).",
-                                             QUOTA_WAIT_SECONDS, attempt + 1, MAX_QUOTA_WAITS)
+                                             QUOTA_WAIT_SECONDS, attempt + 1, max_quota_waits)
                                 time.sleep(QUOTA_WAIT_SECONDS)
                                 continue
                             logging.warning("Limite API toujours atteinte : arrêt propre. Relancer plus tard.")
@@ -142,6 +155,21 @@ def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="202
     logging.info("Terminé : %d résultat(s) %s, %d non retenu(s).",
                  found, "écrit(s)" if apply else "trouvé(s) (rien écrit)", rejected)
     return found, rejected
+
+
+def run_catch_up(api_key, database_url):
+    """Rattrapage appelé à chaque lancement du collecteur, sans jamais le faire échouer.
+
+    Le minuteur de GitHub peut espacer les lancements de plusieurs heures, alors que la collecte
+    normale ne regarde que les 30 dernières minutes. Ce passage reprend donc tous les matchs
+    prédits depuis moins de 72 h, terminés depuis au moins 3 h, qui n'ont toujours pas de résultat.
+    """
+    try:
+        return backfill(api_key, database_url, apply=True, limit=25, pause=1.5,
+                        since_hours=72, min_age_hours=3, max_quota_waits=1)
+    except Exception as exc:  # le rattrapage est accessoire : ne jamais bloquer la collecte
+        logging.warning("Rattrapage ignoré : %s", type(exc).__name__)
+        return 0, 0
 
 
 def main():

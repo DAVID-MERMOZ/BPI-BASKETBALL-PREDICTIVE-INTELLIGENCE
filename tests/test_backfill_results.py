@@ -1,6 +1,9 @@
 import unittest
 
-from scripts.backfill_results import parse_final_result
+from datetime import datetime, timezone
+from unittest.mock import patch
+
+from scripts.backfill_results import _since_value, parse_final_result, run_catch_up
 
 PRED = {"fixture_id": 1275485, "home_team": "Texas Tech Red Raiders", "away_team": "Drexel Dragons"}
 
@@ -45,6 +48,25 @@ class BackfillParsingTests(unittest.TestCase):
     def test_unexpected_payload_is_rejected(self):
         home, _, _ = parse_final_result({"data": None}, PRED)
         self.assertIsNone(home)
+
+
+class CatchUpTests(unittest.TestCase):
+    def test_rolling_window_overrides_fixed_date(self):
+        now = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+        self.assertTrue(_since_value("2026-12-02", 72, now).startswith("2026-12-07T12:00"))
+        self.assertEqual(_since_value("2026-12-02", None, now), "2026-12-02")
+
+    @patch("scripts.backfill_results.backfill", side_effect=RuntimeError("boom"))
+    def test_catch_up_never_raises(self, _):
+        self.assertEqual(run_catch_up("k", "postgresql://x"), (0, 0))
+
+    @patch("scripts.backfill_results.backfill", return_value=(3, 1))
+    def test_catch_up_uses_safe_settings(self, mock_backfill):
+        self.assertEqual(run_catch_up("k", "postgresql://x"), (3, 1))
+        kwargs = mock_backfill.call_args.kwargs
+        self.assertTrue(kwargs["apply"])
+        self.assertEqual((kwargs["since_hours"], kwargs["min_age_hours"], kwargs["max_quota_waits"]), (72, 3, 1))
+        self.assertLessEqual(kwargs["limit"], 25)
 
 
 if __name__ == "__main__":
