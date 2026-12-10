@@ -1319,5 +1319,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T12:45:50.491816+00:00",
     "database_saved": true
+  },
+  "1992301": {
+    "status": "telegram_accepted",
+    "home": "Angola U16",
+    "away": "Zimbabwe U16",
+    "halftime_score": [
+      32,
+      19
+    ],
+    "telegram_message_id": 169,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T12:56:06.348147+00:00",
+    "database_saved": true
   }
 }
