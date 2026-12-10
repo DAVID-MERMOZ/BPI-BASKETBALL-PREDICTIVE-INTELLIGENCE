@@ -1361,5 +1361,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T13:51:10.314771+00:00",
     "database_saved": true
+  },
+  "1323143": {
+    "status": "telegram_accepted",
+    "home": "Barsy Atyrau",
+    "away": "Tobol-2",
+    "halftime_score": [
+      47,
+      28
+    ],
+    "telegram_message_id": 172,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T14:46:14.455364+00:00",
+    "database_saved": true
   }
 }
