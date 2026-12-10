@@ -1403,5 +1403,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T15:01:06.319455+00:00",
     "database_saved": true
+  },
+  "1811492": {
+    "status": "telegram_accepted",
+    "home": "Antranik",
+    "away": "Beirut",
+    "halftime_score": [
+      38,
+      43
+    ],
+    "telegram_message_id": 175,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T15:36:08.195766+00:00",
+    "database_saved": true
   }
 }
