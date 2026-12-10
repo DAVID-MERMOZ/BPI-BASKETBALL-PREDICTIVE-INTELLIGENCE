@@ -77,6 +77,11 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(len(series["cur"][0]), 18)
         self.assertEqual(len(chosen), 5)
 
+    def test_small_archive_reports_insufficient_oos_without_crashing(self):
+        res = rv.summarize(synthetic_matches(10), [rv.CURRENT], n_sims=1000)
+        self.assertTrue(res["insufficient_oos"])
+        self.assertIn("minimum 11", rv.render(res))
+
     def test_selected_equals_current_when_only_current_available(self):
         res = rv.summarize(synthetic_matches(20), [rv.CURRENT], n_sims=1000)
         for m in res["metrics"]:
