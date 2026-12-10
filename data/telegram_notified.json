@@ -1431,5 +1431,61 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T15:51:05.647139+00:00",
     "database_saved": true
+  },
+  "2071015": {
+    "status": "telegram_accepted",
+    "home": "Mogi Basquete U15",
+    "away": "EC Ginástico U15",
+    "halftime_score": [
+      31,
+      30
+    ],
+    "telegram_message_id": 177,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T16:46:15.208346+00:00",
+    "database_saved": true
+  },
+  "1842502": {
+    "status": "telegram_accepted",
+    "home": "Tamsalu Los Toros/TAL TECH",
+    "away": "Reinar Halliku Korvpallikool",
+    "halftime_score": [
+      40,
+      31
+    ],
+    "telegram_message_id": 178,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T16:46:17.293171+00:00",
+    "database_saved": true
+  },
+  "2071017": {
+    "status": "telegram_accepted",
+    "home": "KB Kerasan",
+    "away": "KB Peja B",
+    "halftime_score": [
+      55,
+      27
+    ],
+    "telegram_message_id": 179,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T16:46:19.316335+00:00",
+    "database_saved": true
+  },
+  "1323147": {
+    "status": "telegram_accepted",
+    "home": "Dinamo Kursk",
+    "away": "Dinamo Novosibirsk Oblast",
+    "halftime_score": [
+      43,
+      36
+    ],
+    "telegram_message_id": 180,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T16:46:21.939696+00:00",
+    "database_saved": true
   }
 }
