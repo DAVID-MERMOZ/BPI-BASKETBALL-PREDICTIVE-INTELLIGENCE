@@ -7,9 +7,9 @@ Principe
   observée en première mi-temps, l'efficacité « neutre » vers laquelle on revient,
   et un facteur de rythme pour la seconde mi-temps.
 - Pour éviter de choisir le réglage qui s'ajuste au hasard de 100 matchs, on utilise
-  une validation croisée répétée : le réglage est choisi sur une partie des matchs,
-  puis mesuré sur les matchs mis de côté. Seules ces mesures « hors échantillon »
-  comptent.
+  une validation walk-forward : le réglage est choisi sur les matchs passés,
+  puis mesuré sur le bloc chronologique suivant. Seules ces mesures « hors
+  échantillon » comptent.
 - Comparaison avec le moteur actuel et avec une régression sur le score à la mi-temps
   (elle aussi ajustée uniquement sur la partie d'apprentissage).
 """
@@ -84,59 +84,65 @@ def _select(matches, table, variants, train):
     best, best_score = CURRENT, 1.0
     for v in variants:
         err = _errors(matches, table, v, train)
-        score = sum((sum(e[k] for e in err) / len(train)) / base[k] for k in range(3)) / 3
+        score = sum((sum(e[k] for e in err) / len(train)) / max(base[k], 1e-9) for k in range(3)) / 3
         if score < best_score - 1e-12:
             best, best_score = v, score
     return best
 
 
-def cross_validate(matches, table, variants, folds=FOLDS, repeats=REPEATS, seed=7):
+def cross_validate(matches, table, variants, folds=FOLDS, repeats=1, seed=7):
+    """Validation walk-forward : apprentissage passé, test futur, sans mélange aléatoire."""
     n = len(matches)
     per_match = {i: {"sel": [], "cur": [], "ols": []} for i in range(n)}
     chosen = []
-    for rep in range(repeats):
-        order = list(range(n))
-        random.Random(seed + rep).shuffle(order)
-        for f in range(folds):
-            test = order[f::folds]
-            test_set = set(test)
-            train = [i for i in order if i not in test_set]
-            v = _select(matches, table, variants, train)
-            chosen.append(v)
-
-            h_tot = [matches[i]["ht_home"] + matches[i]["ht_away"] for i in train]
-            f_tot = [matches[i]["final_home"] + matches[i]["final_away"] for i in train]
-            h_mar = [matches[i]["ht_home"] - matches[i]["ht_away"] for i in train]
-            f_mar = [matches[i]["final_home"] - matches[i]["final_away"] for i in train]
-            a_t, b_t = _ols(h_tot, f_tot)
-            a_m, b_m = _ols(h_mar, f_mar)
-            sigma = min((x / 2 for x in range(10, 61)), key=lambda sg: sum(
-                (_normal_cdf(hm / sg) - (fm > 0)) ** 2 for hm, fm in zip(h_mar, f_mar)))
-
-            sel = _errors(matches, table, v, test)
-            cur = _errors(matches, table, CURRENT, test)
-            for i, es, ec in zip(test, sel, cur):
-                m = matches[i]
-                ht_t = m["ht_home"] + m["ht_away"]
-                ht_m = m["ht_home"] - m["ht_away"]
-                win = 1.0 if m["final_home"] > m["final_away"] else 0.0
-                per_match[i]["sel"].append(es)
-                per_match[i]["cur"].append(ec)
-                per_match[i]["ols"].append((
-                    (_normal_cdf(ht_m / sigma) - win) ** 2,
-                    abs(a_t + b_t * ht_t - (m["final_home"] + m["final_away"])),
-                    abs(a_m + b_m * ht_m - (m["final_home"] - m["final_away"])),
-                ))
+    first_test = max(10, int(n * 0.40))
+    remaining = n - first_test
+    if remaining < 1:
+        return {name: [[] for _ in range(3)] for name in ("sel", "cur", "ols")}, chosen
+    actual_folds = min(folds, remaining)
+    boundaries = [first_test + (remaining * f) // actual_folds for f in range(actual_folds + 1)]
+    for f in range(actual_folds):
+        train = list(range(boundaries[f]))
+        test = list(range(boundaries[f], boundaries[f + 1]))
+        if not train or not test:
+            continue
+        v = _select(matches, table, variants, train)
+        chosen.append(v)
+        h_tot = [matches[i]["ht_home"] + matches[i]["ht_away"] for i in train]
+        f_tot = [matches[i]["final_home"] + matches[i]["final_away"] for i in train]
+        h_mar = [matches[i]["ht_home"] - matches[i]["ht_away"] for i in train]
+        f_mar = [matches[i]["final_home"] - matches[i]["final_away"] for i in train]
+        a_t, b_t = _ols(h_tot, f_tot)
+        a_m, b_m = _ols(h_mar, f_mar)
+        sigma = min((x / 2 for x in range(10, 61)), key=lambda sg: sum(
+            (_normal_cdf(hm / sg) - (fm > 0)) ** 2 for hm, fm in zip(h_mar, f_mar)))
+        sel = _errors(matches, table, v, test)
+        cur = _errors(matches, table, CURRENT, test)
+        for i, es, ec in zip(test, sel, cur):
+            m = matches[i]
+            ht_t = m["ht_home"] + m["ht_away"]
+            ht_m = m["ht_home"] - m["ht_away"]
+            win = 1.0 if m["final_home"] > m["final_away"] else 0.0
+            per_match[i]["sel"].append(es)
+            per_match[i]["cur"].append(ec)
+            per_match[i]["ols"].append((
+                (_normal_cdf(ht_m / sigma) - win) ** 2,
+                abs(a_t + b_t * ht_t - (m["final_home"] + m["final_away"])),
+                abs(a_m + b_m * ht_m - (m["final_home"] - m["final_away"])),
+            ))
+    tested = [i for i in range(n) if per_match[i]["sel"]]
     avg = lambda lst, k: sum(e[k] for e in lst) / len(lst)
-    series = {name: [[avg(per_match[i][name], k) for i in range(n)] for k in range(3)]
+    series = {name: [[avg(per_match[i][name], k) for i in tested] for k in range(3)]
               for name in ("sel", "cur", "ols")}
     return series, chosen
 
 
 def summarize(matches, variants, n_sims=N_SIMS):
+    n = len(matches)
+    if n < 11:
+        return {"n": n, "insufficient_oos": True, "n_variants": len(variants)}
     table = precompute(matches, variants, n_sims)
     series, chosen = cross_validate(matches, table, variants)
-    n = len(matches)
     mean = lambda v: sum(v) / len(v)
     labels = ("Brier (vainqueur)", "Erreur total (pts)", "Erreur écart (pts)")
     metrics = []
@@ -169,6 +175,8 @@ def summarize(matches, variants, n_sims=N_SIMS):
 def render(res):
     if not res.get("n"):
         return "Aucun match exploitable pour le banc d'essai."
+    if res.get("insufficient_oos"):
+        return f"Seulement {res['n']} matchs exploitables : minimum 11 requis pour produire un bloc hors échantillon. Aucune comparaison n'est calculée."
     verdict = lambda lo, hi: "meilleur" if hi < 0 else "moins bon" if lo > 0 else "pas de différence démontrable"
     lines = [
         f"## Banc d'essai du moteur sur {res['n']} matchs ({res['n_variants']} variantes, validation croisée)",
@@ -228,21 +236,23 @@ def load_matches(database_url):
     with psycopg.connect(database_url, connect_timeout=10) as conn, conn.cursor() as cur:
         cur.execute("""
             SELECT DISTINCT ON (p.fixture_id)
-                p.stats_json, p.halftime_home, p.halftime_away, r.final_home, r.final_away
+                p.stats_json, p.halftime_home, p.halftime_away, r.final_home, r.final_away,
+                p.created_at_utc
             FROM public.bpi_predictions p
             JOIN public.bpi_match_results r ON r.fixture_id = p.fixture_id
             WHERE r.verification_status = 'verified'
             ORDER BY p.fixture_id, p.created_at_utc ASC
         """)
         matches = []
-        for stats, hh, ha, fh, fa in cur.fetchall():
+        for stats, hh, ha, fh, fa, created_at in cur.fetchall():
             if isinstance(stats, str):
                 stats = json.loads(stats)
             stats = _validated_replay_stats(stats)
             if stats is None or fh == fa:
                 continue
             matches.append({"stats": stats, "ht_home": int(hh), "ht_away": int(ha),
-                            "final_home": int(fh), "final_away": int(fa)})
+                            "final_home": int(fh), "final_away": int(fa), "created_at": created_at})
+    matches.sort(key=lambda m: m["created_at"])
     return matches
 
 

@@ -61,11 +61,26 @@ class ReplayTests(unittest.TestCase):
         res = rv.summarize(matches, variants, n_sims=1000)
         self.assertEqual(res["n"], 30)
         self.assertEqual(len(res["metrics"]), 3)
-        self.assertEqual(res["total_choices"], rv.FOLDS * rv.REPEATS)
+        self.assertEqual(res["total_choices"], rv.FOLDS)
         for m in res["metrics"]:
             self.assertLessEqual(m["ci_vs_current"][0], m["ci_vs_current"][1])
         text = rv.render(res)
         self.assertIn("Règle de décision", text)
+
+
+    def test_walk_forward_never_scores_initial_training_period(self):
+        matches = synthetic_matches(30)
+        variants = [rv.CURRENT]
+        table = rv.precompute(matches, variants, n_sims=1000)
+        series, chosen = rv.cross_validate(matches, table, variants, folds=5)
+        # The first 40% is training-only; only the final 60% is out-of-sample.
+        self.assertEqual(len(series["cur"][0]), 18)
+        self.assertEqual(len(chosen), 5)
+
+    def test_small_archive_reports_insufficient_oos_without_crashing(self):
+        res = rv.summarize(synthetic_matches(10), [rv.CURRENT], n_sims=1000)
+        self.assertTrue(res["insufficient_oos"])
+        self.assertIn("minimum 11", rv.render(res))
 
     def test_selected_equals_current_when_only_current_available(self):
         res = rv.summarize(synthetic_matches(20), [rv.CURRENT], n_sims=1000)
