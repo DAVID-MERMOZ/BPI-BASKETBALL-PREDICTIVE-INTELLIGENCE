@@ -222,7 +222,39 @@ def current_score(match):
     return scores[0], scores[1]
 
 
+def _status_text(value):
+    """Normalise les variantes de statut renvoyées par les différentes vues API."""
+    if isinstance(value, dict):
+        parts = []
+        for key in ("description", "shortName", "short_name", "name", "type", "label", "phase"):
+            item = value.get(key)
+            if item is not None:
+                parts.append(str(item))
+        # Certaines réponses encapsulent le statut dans un objet enfant.
+        for key in ("status", "period", "state"):
+            child = value.get(key)
+            if isinstance(child, (dict, str, int)):
+                parts.append(_status_text(child))
+        return " ".join(parts)
+    if isinstance(value, (list, tuple)):
+        return " ".join(_status_text(item) for item in value)
+    return str(value or "")
+
+
 def is_halftime(match):
-    status = match.get("status") or {}
-    description = " ".join(str(status.get(k) or "") for k in ("description", "shortName", "type")).casefold()
-    return any(term in description for term in ("half time", "half-time", "halftime", "half break", "interval"))
+    """Vrai uniquement si un champ de statut explicite confirme la pause."""
+    if not isinstance(match, dict):
+        return False
+    status_values = [
+        match.get("status"),
+        match.get("period"),
+        match.get("gameStatus"),
+        match.get("game_status"),
+        match.get("phase"),
+    ]
+    description = " ".join(_status_text(value) for value in status_values).casefold()
+    normalized = " ".join(description.replace("_", " ").replace("-", " ").split())
+    return any(term in normalized for term in (
+        "half time", "halftime", "half break", "half time break",
+        "half time interval", "halftime break", "interval",
+    ))
