@@ -265,7 +265,39 @@ def compute_by_competition(rows):
     return sorted(out, key=lambda x: -x["n"])
 
 
-def render(m, base=None, scores=None, by_comp=None):
+MIN_MARKET_MATCHES = 30
+
+
+def compute_market_comparison(rows):
+    """Modèle contre probabilités sans marge du marché, sur les matchs qui ont des cotes enregistrées."""
+    data = []
+    for r in rows:
+        mk = r.get("market") or {}
+        if mk.get("status") != "OK" or r["final_home"] == r["final_away"]:
+            continue
+        try:
+            market_p = float(mk["home_fair_probability"])
+            model_p = home_win_probability(r["pred"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        data.append((model_p, market_p, 1.0 if r["final_home"] > r["final_away"] else 0.0))
+    n = len(data)
+    out = {"n": n, "enough": n >= MIN_MARKET_MATCHES}
+    if n < 10:
+        return out
+    model_err = [(m - o) ** 2 for m, _, o in data]
+    market_err = [(k - o) ** 2 for _, k, o in data]
+    out.update({
+        "model_brier": sum(model_err) / n,
+        "market_brier": sum(market_err) / n,
+        "model_accuracy": sum((m >= 0.5) == (o == 1.0) for m, _, o in data) / n,
+        "market_accuracy": sum((k >= 0.5) == (o == 1.0) for _, k, o in data) / n,
+        "ci": _mae_diff_ci(model_err, market_err),
+    })
+    return out
+
+
+def render(m, base=None, scores=None, by_comp=None, market=None):
     if not m.get("n"):
         return "Aucun match vérifié exploitable."
     pct = lambda x: f"{x * 100:.1f} %"
@@ -332,6 +364,21 @@ def render(m, base=None, scores=None, by_comp=None):
                 f"écart M {c['margin_model']:.1f} / R {c['margin_base']:.1f}"
             )
         lines.append("- Attention : chaque groupe compte peu de matchs ; seuls les écarts nets sont à prendre au sérieux.")
+    if market is not None:
+        lines += ["", "### Contre le marché (cotes des bookmakers, marge retirée)"]
+        if market.get("model_brier") is None:
+            lines.append(f"- {market['n']} match(s) avec cotes enregistrées : trop peu pour comparer (minimum 10, idéalement 30+).")
+        else:
+            lo, hi = market["ci"]
+            verdict = ("le modèle fait mieux que le marché" if hi < 0 else
+                       "le marché fait mieux que le modèle" if lo > 0 else "pas de différence démontrable")
+            lines += [
+                f"- {market['n']} matchs avec cotes" + ("" if market["enough"] else " (PROVISOIRE : moins de 30)"),
+                f"- Brier modèle : {market['model_brier']:.3f} ; Brier marché : {market['market_brier']:.3f}",
+                f"- Vainqueur correct : modèle {market['model_accuracy'] * 100:.1f} % ; marché {market['market_accuracy'] * 100:.1f} %",
+                f"- Différence de Brier modèle - marché, IC 95 % : {lo:+.3f} à {hi:+.3f} → {verdict}",
+                "- Un marché qui fait mieux est la situation normale : battre les cotes est le test réellement difficile.",
+            ]
     if m["skipped"]:
         lines += ["", f"{m['skipped']} match(s) écarté(s) (champs manquants ou score nul)."]
     return "\n".join(lines)
@@ -343,18 +390,21 @@ def load_rows(database_url):
     with psycopg.connect(database_url, connect_timeout=10) as conn, conn.cursor() as cur:
         cur.execute("""
             SELECT DISTINCT ON (p.fixture_id)
-                p.prediction_json, r.final_home, r.final_away, p.halftime_home, p.halftime_away, p.competition
+                p.prediction_json, r.final_home, r.final_away, p.halftime_home, p.halftime_away, p.competition, p.stats_json
             FROM public.bpi_predictions p
             JOIN public.bpi_match_results r ON r.fixture_id = p.fixture_id
             WHERE r.verification_status = 'verified'
             ORDER BY p.fixture_id, p.created_at_utc ASC
         """)
         rows = []
-        for pred, fh, fa, hth, hta, comp in cur.fetchall():
+        for pred, fh, fa, hth, hta, comp, stats in cur.fetchall():
             if isinstance(pred, str):
                 pred = json.loads(pred)
+            if isinstance(stats, str):
+                stats = json.loads(stats)
             rows.append({"pred": pred, "final_home": int(fh), "final_away": int(fa),
-                         "ht_home": hth, "ht_away": hta, "competition": comp})
+                         "ht_home": hth, "ht_away": hta, "competition": comp,
+                         "market": (stats or {}).get("market_odds")})
     return rows
 
 
@@ -364,7 +414,7 @@ def main():
         raise SystemExit("Secret DATABASE_URL requis.")
     rows = load_rows(database_url)
     text = render(compute_metrics(rows), compute_halftime_baseline(rows), compute_score_baselines(rows),
-                  compute_by_competition(rows))
+                  compute_by_competition(rows), compute_market_comparison(rows))
     print(text)
     summary = os.getenv("GITHUB_STEP_SUMMARY")
     if summary:

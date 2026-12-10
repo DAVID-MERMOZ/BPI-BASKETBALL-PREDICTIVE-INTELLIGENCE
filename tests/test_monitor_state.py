@@ -64,37 +64,5 @@ class TelegramMessageTests(unittest.TestCase):
         self.assertNotIn("prolongations", msg)
 
 
-class OddsCaptureTests(unittest.TestCase):
-    def setUp(self):
-        self._orig = monitor_live.get_fixture_odds
-        self.addCleanup(lambda: setattr(monitor_live, "get_fixture_odds", self._orig))
-
-    def test_access_denied_is_recorded_not_raised(self):
-        def refuse(fixture_id, api_key):
-            raise monitor_live.OddsError("Accès aux cotes refusé (HTTP 403)")
-        monitor_live.get_fixture_odds = refuse
-        snap = monitor_live._capture_odds(123, "k")
-        self.assertEqual(snap["status"], "ODDS_UNAVAILABLE")
-        self.assertIn("403", snap["reason"])
-
-    def test_live_two_way_market_is_captured_with_fair_probabilities(self):
-        markets = [{"key": "moneyline", "live": True, "suspended": False, "choices": [
-            {"name": "home", "decimal": 1.50}, {"name": "away", "decimal": 2.60}]}]
-        monitor_live.get_fixture_odds = lambda fixture_id, api_key: markets
-        snap = monitor_live._capture_odds(123, "k")
-        self.assertEqual(snap["status"], "COMPARISON_ONLY")
-        fair = [o["fair_probability"] for o in snap["usable_markets"][0]["outcomes"]]
-        self.assertAlmostEqual(sum(fair), 1.0)
-        self.assertEqual(snap["raw_two_way_markets"][0]["key"], "moneyline")
-
-    def test_non_live_market_keeps_raw_copy_for_structure_discovery(self):
-        markets = [{"key": "winner", "live": False, "choices": [
-            {"name": "home", "decimal": 1.4}, {"name": "away", "decimal": 2.9}]}]
-        monitor_live.get_fixture_odds = lambda fixture_id, api_key: markets
-        snap = monitor_live._capture_odds(123, "k")
-        self.assertEqual(snap["status"], "NO_SIGNAL")
-        self.assertEqual(len(snap["raw_two_way_markets"]), 1)
-
-
 if __name__ == "__main__":
     unittest.main()

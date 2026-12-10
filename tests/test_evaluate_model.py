@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.evaluate_model import compute_by_competition, compute_score_baselines, compute_halftime_baseline, compute_metrics, home_win_probability, render
+from scripts.evaluate_model import compute_market_comparison, compute_by_competition, compute_score_baselines, compute_halftime_baseline, compute_metrics, home_win_probability, render
 
 
 def row(home_win, fh, fa, total_mean=160, p10=145, p90=175, ot=None):
@@ -110,6 +110,35 @@ class ByCompetitionTests(unittest.TestCase):
 
     def test_too_little_data_returns_empty(self):
         self.assertEqual(compute_by_competition(self._rows()[:10]), [])
+
+
+class MarketComparisonTests(unittest.TestCase):
+    def _rows(self, n, model_p, market_p):
+        rows = []
+        for i in range(n):
+            r = row(model_p * 100, 90 if i % 2 == 0 else 70, 80)
+            r["market"] = {"status": "OK", "home_fair_probability": market_p}
+            rows.append(r)
+        return rows
+
+    def test_market_better_when_closer_to_outcomes(self):
+        c = compute_market_comparison(self._rows(40, 0.5, 0.9))
+        self.assertEqual(c["n"], 40)
+        self.assertTrue(c["enough"])
+        self.assertLessEqual(c["ci"][0], c["ci"][1])
+        text = render(compute_metrics(self._rows(40, 0.5, 0.9)), market=c)
+        self.assertIn("Contre le marché", text)
+
+    def test_rows_without_ok_odds_are_ignored(self):
+        rows = self._rows(12, 0.6, 0.6)
+        for r in rows[:6]:
+            r["market"] = {"status": "NO_EVENT"}
+        self.assertEqual(compute_market_comparison(rows)["n"], 6)
+
+    def test_too_few_matches_reports_count_only(self):
+        c = compute_market_comparison(self._rows(5, 0.6, 0.6))
+        self.assertNotIn("model_brier", c)
+        self.assertIn("trop peu", render(compute_metrics(self._rows(5, 0.6, 0.6)), market=c))
 
 
 if __name__ == "__main__":
