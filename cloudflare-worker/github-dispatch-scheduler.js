@@ -4,12 +4,17 @@
  * Required Worker secret: GH_DISPATCH_TOKEN (fine-grained PAT, this repo only,
  * Actions permission: Read and write).
  *
- * Checks for queued/running scanner jobs first to prevent a backlog of dispatches.
+ * Prevents duplicate dispatches while a real scanner is queued/running.
+ * A queued run older than STALE_QUEUED_MINUTES is ignored ONLY when GitHub
+ * confirms that it has no jobs. This prevents an orphaned queued run from
+ * blocking the scanner forever without bypassing a queued run that has
+ * actually been assigned jobs.
  */
 const OWNER = "DAVID-MERMOZ";
 const REPO = "BPI-BASKETBALL-PREDICTIVE-INTELLIGENCE";
 const WORKFLOW = "bpi_live_monitor.yml";
 const BRANCH = "main";
+const STALE_QUEUED_MINUTES = 20;
 
 function githubHeaders(env) {
   return {
@@ -20,29 +25,57 @@ function githubHeaders(env) {
   };
 }
 
+async function githubGet(url, env, label) {
+  const response = await fetch(url, {
+    headers: githubHeaders(env),
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 300);
+    throw new Error(`${label}: HTTP ${response.status} ${detail}`);
+  }
+  return response.json();
+}
+
 async function hasActiveRun(env) {
   const base = `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}/runs?branch=${BRANCH}&per_page=10`;
-  const statuses = ["queued", "in_progress"];
-  const responses = await Promise.all(statuses.map(status =>
-    fetch(`${base}&status=${status}`, {
-      headers: githubHeaders(env),
-      signal: AbortSignal.timeout(20000)
-    })
-  ));
 
-  for (let i = 0; i < responses.length; i++) {
-    const response = responses[i];
-    if (!response.ok) {
-      const detail = (await response.text()).slice(0, 300);
-      throw new Error(`GitHub active-run check failed: HTTP ${response.status} ${detail}`);
-    }
-    const data = await response.json();
-    const runs = Array.isArray(data.workflow_runs) ? data.workflow_runs : [];
-    if (runs.length > 0) {
-      console.log(`Skipping dispatch: scanner already ${statuses[i]} (run #${runs[0].id}).`);
+  // Any in-progress scanner is active, regardless of age.
+  const running = await githubGet(`${base}&status=in_progress`, env, "GitHub running-run check");
+  const runningRuns = Array.isArray(running.workflow_runs) ? running.workflow_runs : [];
+  if (runningRuns.length > 0) {
+    console.log(`Skipping dispatch: scanner already in progress (run #${runningRuns[0].id}).`);
+    return true;
+  }
+
+  // A queued run is active only if it is recent, or if GitHub has assigned jobs.
+  const queued = await githubGet(`${base}&status=queued`, env, "GitHub queued-run check");
+  const queuedRuns = Array.isArray(queued.workflow_runs) ? queued.workflow_runs : [];
+  const now = Date.now();
+
+  for (const run of queuedRuns) {
+    const createdAt = Date.parse(run.created_at || "");
+    const ageMinutes = Number.isFinite(createdAt)
+      ? (now - createdAt) / 60000
+      : 0;
+
+    if (ageMinutes <= STALE_QUEUED_MINUTES) {
+      console.log(`Skipping dispatch: scanner queued recently (run #${run.id}, ${Math.max(0, Math.round(ageMinutes))} min).`);
       return true;
     }
+
+    const jobsUrl = `https://api.github.com/repos/${OWNER}/${REPO}/actions/runs/${run.id}/jobs?per_page=100`;
+    const jobsData = await githubGet(jobsUrl, env, `GitHub jobs check for run #${run.id}`);
+    const jobs = Array.isArray(jobsData.jobs) ? jobsData.jobs : [];
+
+    if (jobs.length > 0) {
+      console.log(`Skipping dispatch: old queued run #${run.id} has ${jobs.length} job(s); leaving it untouched.`);
+      return true;
+    }
+
+    console.warn(`Ignoring orphaned queued run #${run.id}: ${Math.floor(ageMinutes)} min old and GitHub reports zero jobs.`);
   }
+
   return false;
 }
 
