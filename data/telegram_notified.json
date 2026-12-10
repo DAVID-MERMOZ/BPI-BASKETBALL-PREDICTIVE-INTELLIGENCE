@@ -1557,5 +1557,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T17:01:14.706453+00:00",
     "database_saved": true
+  },
+  "1427814": {
+    "status": "telegram_accepted",
+    "home": "Hapoel Lev Jerusalem",
+    "away": "Hapoel Rishon Letzion",
+    "halftime_score": [
+      39,
+      37
+    ],
+    "telegram_message_id": 186,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T17:41:06.323936+00:00",
+    "database_saved": true
   }
 }
