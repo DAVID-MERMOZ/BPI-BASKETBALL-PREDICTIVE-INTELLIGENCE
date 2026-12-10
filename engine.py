@@ -11,21 +11,27 @@ def estimate_possessions(stats):
     return max(1.0, stats["fga"] - stats["orb"] + stats["tov"] + 0.44 * stats["fta"])
 
 
-def simulate_second_half(home_ht, away_ht, h, a, n=10000, seed=None, team_context=None):
+def simulate_second_half(home_ht, away_ht, h, a, n=10000, seed=None, team_context=None,
+                         observed_weight=0.55, neutral_ppp=1.05, pace_scale=1.0):
+    """Les trois derniers paramètres ne servent qu'au banc d'essai (scripts/replay_variants.py).
+
+    Leurs valeurs par défaut reproduisent exactement le comportement de production.
+    """
     if n < 1000:
         raise ValueError("Utiliser au moins 1 000 simulations.")
     hp = estimate_possessions(h)
     ap = estimate_possessions(a)
     # Le rythme partagé évite de supposer deux volumes de possessions indépendants.
-    pace_mean = float(np.clip((hp + ap) / 2, 25, 65))
+    pace_mean = float(np.clip((hp + ap) / 2, 25, 65)) * pace_scale
     rng = np.random.default_rng(seed)
 
     # Régression prudente vers une efficacité neutre. Hypothèse provisoire,
     # non estimée sur une base historique.
+    neutral_weight = round(1.0 - observed_weight, 10)  # évite 1-0,55 = 0,44999…
     h_observed = home_ht / hp
     a_observed = away_ht / ap
-    h_ppp = float(np.clip(0.55 * h_observed + 0.45 * 1.05, 0.65, 1.65))
-    a_ppp = float(np.clip(0.55 * a_observed + 0.45 * 1.05, 0.65, 1.65))
+    h_ppp = float(np.clip(observed_weight * h_observed + neutral_weight * neutral_ppp, 0.65, 1.65))
+    a_ppp = float(np.clip(observed_weight * a_observed + neutral_weight * neutral_ppp, 0.65, 1.65))
 
     # Une fluctuation commune du rythme conserve une corrélation entre équipes.
     pace = rng.normal(pace_mean, 3.5, n).clip(20, 72)
