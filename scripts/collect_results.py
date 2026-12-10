@@ -92,7 +92,20 @@ def collect_results(api_key=None, database_url=None):
                 canonical_id, method, note = resolve_prediction(match, predictions)
                 if canonical_id is None:
                     unmatched_finished += 1
-                    logging.info("Fixture fournisseur %s non rapprochée (%s) : %s", provider_id, method, note)
+                    cur.execute("""
+                        INSERT INTO public.bpi_unmatched_provider_results (
+                            provider_fixture_id, provider_payload, provider_status,
+                            first_seen_at_utc, last_seen_at_utc, attempts, resolution_status
+                        )
+                        VALUES (%s, %s::jsonb, %s, now(), now(), 1, 'pending')
+                        ON CONFLICT (provider_fixture_id) DO UPDATE SET
+                            provider_payload = EXCLUDED.provider_payload,
+                            provider_status = EXCLUDED.provider_status,
+                            last_seen_at_utc = now(),
+                            attempts = public.bpi_unmatched_provider_results.attempts + 1
+                        WHERE public.bpi_unmatched_provider_results.resolution_status = 'pending'
+                    """, (provider_id, json.dumps(match, ensure_ascii=False), status_label(match)))
+                    logging.info("Fixture fournisseur %s conservée en file de rapprochement (%s) : %s", provider_id, method, note)
                     skipped += 1
                     continue
 
@@ -118,10 +131,52 @@ def collect_results(api_key=None, database_url=None):
                     json.dumps(match, ensure_ascii=False),
                     f"Statut finished confirmé par DataSportsAPI; rapprochement {method}. {note} Identifiant fournisseur conservé dans provider_payload: {provider_id}.",
                 ))
-                if cur.fetchone() is not None:
+                inserted = cur.fetchone() is not None
+                if inserted:
                     saved += 1
                     logging.info("Résultat final vérifié : prédiction BPI %s liée au fixture fournisseur %s (%s-%s) via %s.",
                                  canonical_id, provider_id, home_score, away_score, method)
+                else:
+                    # A verified result is immutable here. A changed provider score is queued for
+                    # explicit review; it never silently overwrites the authoritative row.
+                    cur.execute("""
+                        SELECT final_home, final_away
+                        FROM public.bpi_match_results
+                        WHERE fixture_id = %s
+                    """, (canonical_id,))
+                    existing = cur.fetchone()
+                    if existing is not None and (int(existing[0]), int(existing[1])) != (home_score, away_score):
+                        cur.execute("""
+                            INSERT INTO public.bpi_result_correction_candidates (
+                                fixture_id, current_home, current_away, proposed_home, proposed_away,
+                                provider_status, provider_payload
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb)
+                            ON CONFLICT (fixture_id, proposed_home, proposed_away) DO UPDATE SET
+                                last_seen_at_utc = now(),
+                                occurrences = public.bpi_result_correction_candidates.occurrences + 1,
+                                provider_status = EXCLUDED.provider_status,
+                                provider_payload = EXCLUDED.provider_payload
+                            WHERE public.bpi_result_correction_candidates.review_status = 'pending'
+                        """, (canonical_id, int(existing[0]), int(existing[1]), home_score, away_score,
+                              status, json.dumps(match, ensure_ascii=False)))
+                        logging.warning(
+                            "Correction de score mise en revue pour fixture %s : %s-%s -> %s-%s.",
+                            canonical_id, existing[0], existing[1], home_score, away_score
+                        )
+
+                # Close a previously unmatched provider fixture only after a safe resolver match.
+                cur.execute("""
+                    UPDATE public.bpi_unmatched_provider_results
+                    SET resolution_status = 'resolved',
+                        canonical_fixture_id = %s,
+                        resolution_method = %s,
+                        resolution_note = %s,
+                        resolved_at_utc = now(),
+                        last_seen_at_utc = now()
+                    WHERE provider_fixture_id = %s
+                      AND resolution_status = 'pending'
+                """, (canonical_id, method, note, provider_id))
 
     logging.info("Collecte terminée : %d résultat(s) ajouté(s), %d entrée(s) ignorée(s), %d match(s) terminé(s) sans prédiction correspondante.", saved, skipped, unmatched_finished)
     return saved, skipped
