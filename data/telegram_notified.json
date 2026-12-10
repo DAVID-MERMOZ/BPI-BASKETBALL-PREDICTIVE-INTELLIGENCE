@@ -1865,5 +1865,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T20:11:08.701647+00:00",
     "database_saved": true
+  },
+  "1322690": {
+    "status": "telegram_accepted",
+    "home": "Fila San Martino Di Lupari",
+    "away": "Famila Wuber Schio",
+    "halftime_score": [
+      25,
+      50
+    ],
+    "telegram_message_id": 209,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T20:16:13.989929+00:00",
+    "database_saved": true
+  },
+  "1323183": {
+    "status": "telegram_accepted",
+    "home": "Helios VS Basket",
+    "away": "Genève LPLO",
+    "halftime_score": [
+      46,
+      43
+    ],
+    "telegram_message_id": 210,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T20:16:15.442555+00:00",
+    "database_saved": true
   }
 }
