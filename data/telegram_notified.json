@@ -1949,5 +1949,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T22:06:04.805286+00:00",
     "database_saved": true
+  },
+  "1333752": {
+    "status": "telegram_accepted",
+    "home": "Club Atenas",
+    "away": "Defensor Sporting",
+    "halftime_score": [
+      40,
+      44
+    ],
+    "telegram_message_id": 215,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T23:06:05.913751+00:00",
+    "database_saved": true
   }
 }
