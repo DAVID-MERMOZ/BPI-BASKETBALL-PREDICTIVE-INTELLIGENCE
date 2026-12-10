@@ -233,7 +233,7 @@ def main():
         halftime_count += 1
         logging.info(
             "MI-TEMPS détectée: fixture=%s | %s - %s | fournisseur_status=%s",
-            fixture_id or "sans_id", home, away, status_label,
+            fixture_id or "sans_id", home, away, match_status_label,
         )
         if fixture_id is None:
             logging.warning("Match à la pause ignoré : identifiant fournisseur absent (%s - %s).", home, away)
