@@ -256,7 +256,9 @@ def main():
     skipped_status = 0
     skipped_saved = 0
     processed = 0
-    odds_enabled = True
+    # Test du 2026-12-10 : HTTP 403, cotes non incluses au forfait. Désactivé pour ne pas
+    # gaspiller le quota ; réactiver avec la variable d'environnement BPI_CAPTURE_ODDS=true.
+    odds_enabled = os.getenv("BPI_CAPTURE_ODDS", "").strip().casefold() == "true"
 
     for match in matches:
         if not isinstance(match, dict):
