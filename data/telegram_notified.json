@@ -1907,5 +1907,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T20:21:11.966413+00:00",
     "database_saved": true
+  },
+  "1323091": {
+    "status": "telegram_accepted",
+    "home": "ÍR Reykjavík",
+    "away": "UMF Grindavík",
+    "halftime_score": [
+      48,
+      48
+    ],
+    "telegram_message_id": 212,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T21:01:15.761040+00:00",
+    "database_saved": true
   }
 }
