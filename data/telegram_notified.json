@@ -1795,5 +1795,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T19:41:07.196717+00:00",
     "database_saved": true
+  },
+  "1323470": {
+    "status": "telegram_accepted",
+    "home": "IA Akranes",
+    "away": "Haukar",
+    "halftime_score": [
+      45,
+      44
+    ],
+    "telegram_message_id": 204,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T19:56:06.403564+00:00",
+    "database_saved": true
   }
 }
