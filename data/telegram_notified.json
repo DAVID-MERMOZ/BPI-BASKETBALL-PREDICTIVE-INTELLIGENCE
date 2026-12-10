@@ -1725,5 +1725,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T18:51:11.167233+00:00",
     "database_saved": true
+  },
+  "2071016": {
+    "status": "telegram_accepted",
+    "home": "S.E. Palmeiras U15",
+    "away": "Foz Basquete U15",
+    "halftime_score": [
+      48,
+      25
+    ],
+    "telegram_message_id": 198,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T18:56:11.838066+00:00",
+    "database_saved": true
+  },
+  "1311175": {
+    "status": "telegram_accepted",
+    "home": "USK Praha B",
+    "away": "Sokol Pražský",
+    "halftime_score": [
+      48,
+      31
+    ],
+    "telegram_message_id": 199,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T18:56:13.454641+00:00",
+    "database_saved": true
   }
 }
