@@ -1935,5 +1935,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T21:56:05.232017+00:00",
     "database_saved": true
+  },
+  "1323177": {
+    "status": "telegram_accepted",
+    "home": "BAC U23",
+    "away": "Salesianos de Lisboa",
+    "halftime_score": [
+      31,
+      27
+    ],
+    "telegram_message_id": 214,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T22:06:04.805286+00:00",
+    "database_saved": true
   }
 }
