@@ -1585,5 +1585,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T17:46:09.216868+00:00",
     "database_saved": true
+  },
+  "2041047": {
+    "status": "telegram_accepted",
+    "home": "KK Drina Princip",
+    "away": "KK Borac WWIN",
+    "halftime_score": [
+      40,
+      47
+    ],
+    "telegram_message_id": 188,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T17:51:08.583816+00:00",
+    "database_saved": true
+  },
+  "1427815": {
+    "status": "telegram_accepted",
+    "home": "Hapoel Petach Tikva",
+    "away": "Maccabi Ashdod",
+    "halftime_score": [
+      30,
+      34
+    ],
+    "telegram_message_id": 189,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T17:51:10.363463+00:00",
+    "database_saved": true
   }
 }
