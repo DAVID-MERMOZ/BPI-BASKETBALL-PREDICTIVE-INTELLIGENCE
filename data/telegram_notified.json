@@ -1767,5 +1767,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T19:06:09.594899+00:00",
     "database_saved": true
+  },
+  "1321593": {
+    "status": "telegram_accepted",
+    "home": "Reyer Venezia",
+    "away": "Panthers Roseto",
+    "halftime_score": [
+      57,
+      31
+    ],
+    "telegram_message_id": 201,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T19:11:06.558246+00:00",
+    "database_saved": true
   }
 }
