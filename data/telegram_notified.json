@@ -1295,5 +1295,15 @@
       45
     ],
     "database_saved": true
+  },
+  "1992300": {
+    "status": "telegram_sent",
+    "home": "India",
+    "away": "Nepal",
+    "halftime_score": [
+      53,
+      5
+    ],
+    "database_saved": true
   }
 }
