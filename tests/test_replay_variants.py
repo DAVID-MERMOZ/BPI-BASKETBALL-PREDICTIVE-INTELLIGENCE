@@ -20,6 +20,30 @@ def synthetic_matches(n=30, seed=3):
 
 
 class ReplayTests(unittest.TestCase):
+    def test_replay_rejects_missing_optional_stats_instead_of_zero_filling(self):
+        stats = {
+            "home": {"fga": 40, "orb": None, "tov": 8, "fta": 10},
+            "away": {"fga": 38, "orb": 5, "tov": 7, "fta": 9},
+        }
+        self.assertIsNone(rv._validated_replay_stats(stats))
+
+    def test_replay_rejects_absent_stats_and_invalid_values(self):
+        self.assertIsNone(rv._validated_replay_stats(None))
+        stats = {
+            "home": {"fga": 40, "orb": 4, "tov": -1, "fta": 10},
+            "away": {"fga": 38, "orb": 5, "tov": 7, "fta": 9},
+        }
+        self.assertIsNone(rv._validated_replay_stats(stats))
+
+    def test_replay_preserves_real_zero_and_valid_values(self):
+        stats = {
+            "home": {"fga": 40, "orb": 0, "tov": 8, "fta": 10},
+            "away": {"fga": 38, "orb": 5, "tov": 7, "fta": 9},
+        }
+        clean = rv._validated_replay_stats(stats)
+        self.assertEqual(clean["home"]["orb"], 0.0)
+        self.assertEqual(clean["away"]["tov"], 7.0)
+
     def test_grid_contains_current_settings(self):
         self.assertIn(rv.CURRENT, rv.all_variants())
 
