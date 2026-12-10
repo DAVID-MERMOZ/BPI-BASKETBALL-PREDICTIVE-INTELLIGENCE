@@ -29,7 +29,7 @@ from engine import simulate_second_half
 from scripts.evaluate_model import _mae_diff_ci, _normal_cdf, _ols, home_win_probability
 
 CURRENT = (0.55, 1.05, 1.0)  # réglages actuels de production
-WEIGHTS = (0.35, 0.55, 0.75)
+WEIGHTS = (0.0, 0.15, 0.25, 0.35, 0.55, 0.75)
 NEUTRALS = (1.05, 1.10, 1.15)
 PACE_SCALES = (1.0, 1.06, 1.12)
 N_SIMS = 3000
