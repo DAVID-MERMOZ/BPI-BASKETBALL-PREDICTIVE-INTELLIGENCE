@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from bpi_live_data import LiveDataError, _get, _norm
+from bpi_live_data import LiveDataError, _get, _norm, is_finished, status_label
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
@@ -57,8 +57,8 @@ def parse_final_result(payload, prediction):
         match = match[0]
     if not isinstance(match, dict):
         return None, None, "réponse sans objet match exploitable"
-    status = str((match.get("status") or {}).get("type") or "").casefold()
-    if status != "finished":
+    status = status_label(match)
+    if not is_finished(match):
         return None, None, f"statut fournisseur '{status or 'inconnu'}' (pas finished)"
     if match.get("id") is not None and str(match.get("id")) != str(prediction["fixture_id"]):
         return None, None, "identifiant du match différent de la prédiction"
