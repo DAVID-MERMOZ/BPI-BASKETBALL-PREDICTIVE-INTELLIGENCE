@@ -1501,5 +1501,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T16:51:07.916558+00:00",
     "database_saved": true
+  },
+  "1954888": {
+    "status": "telegram_accepted",
+    "home": "HNMKY U17",
+    "away": "Nastic Sports Academy U17",
+    "halftime_score": [
+      45,
+      21
+    ],
+    "telegram_message_id": 182,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T16:56:13.682780+00:00",
+    "database_saved": true
+  },
+  "1323148": {
+    "status": "telegram_accepted",
+    "home": "Vladimirskie lvitsy-VlGU Vladimir",
+    "away": "UGMK Ekaterinburg",
+    "halftime_score": [
+      27,
+      46
+    ],
+    "telegram_message_id": 183,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T16:56:19.770231+00:00",
+    "database_saved": true
   }
 }
