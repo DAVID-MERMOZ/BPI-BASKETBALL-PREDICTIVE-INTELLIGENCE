@@ -61,7 +61,7 @@ def get_recent_finished_matches(api_key, minutes=30):
     return [
         match for match in data
         if isinstance(match, dict)
-        and str(((match.get("status") or {}).get("type") or "")).casefold() == "finished"
+        and "finished" in " ".join(status_label(match).casefold().replace("_", " ").replace("-", " ").split()).split()
     ]
 
 
@@ -239,6 +239,20 @@ def _status_text(value):
     if isinstance(value, (list, tuple)):
         return " ".join(_status_text(item) for item in value)
     return str(value or "")
+
+
+def status_label(match):
+    """Construit un libellé de statut tolérant aux formats dict, texte ou liste."""
+    if not isinstance(match, dict):
+        return "statut non renseigné"
+    values = (
+        match.get("status"), match.get("period"), match.get("gameStatus"),
+        match.get("game_status"), match.get("phase"),
+    )
+    label = " / ".join(
+        " ".join(_status_text(value).split()) for value in values if value not in (None, "", {})
+    )
+    return label or "statut non renseigné"
 
 
 def is_halftime(match):
