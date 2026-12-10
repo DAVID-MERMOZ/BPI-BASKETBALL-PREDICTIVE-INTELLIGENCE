@@ -1265,5 +1265,15 @@
       30
     ],
     "database_saved": true
+  },
+  "1323142": {
+    "status": "telegram_sent",
+    "home": "Barsy-2 Atyrau",
+    "away": "BC Astana",
+    "halftime_score": [
+      21,
+      42
+    ],
+    "database_saved": true
   }
 }
