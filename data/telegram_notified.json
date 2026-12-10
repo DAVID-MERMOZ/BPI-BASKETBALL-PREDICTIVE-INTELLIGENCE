@@ -1487,5 +1487,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T16:46:21.939696+00:00",
     "database_saved": true
+  },
+  "1427829": {
+    "status": "telegram_accepted",
+    "home": "BC Cherkaski Mavpy",
+    "away": "BC Hoverla",
+    "halftime_score": [
+      34,
+      43
+    ],
+    "telegram_message_id": 181,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T16:51:07.916558+00:00",
+    "database_saved": true
   }
 }
