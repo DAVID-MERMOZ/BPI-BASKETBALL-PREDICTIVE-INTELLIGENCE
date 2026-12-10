@@ -241,6 +241,20 @@ def _status_text(value):
     return str(value or "")
 
 
+def status_label(match):
+    """Construit un libellé de statut tolérant aux formats dict, texte ou liste."""
+    if not isinstance(match, dict):
+        return "statut non renseigné"
+    values = (
+        match.get("status"), match.get("period"), match.get("gameStatus"),
+        match.get("game_status"), match.get("phase"),
+    )
+    label = " / ".join(
+        " ".join(_status_text(value).split()) for value in values if value not in (None, "", {})
+    )
+    return label or "statut non renseigné"
+
+
 def is_halftime(match):
     """Vrai uniquement si un champ de statut explicite confirme la pause."""
     if not isinstance(match, dict):
