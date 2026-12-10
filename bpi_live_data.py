@@ -61,7 +61,7 @@ def get_recent_finished_matches(api_key, minutes=30):
     return [
         match for match in data
         if isinstance(match, dict)
-        and str(((match.get("status") or {}).get("type") or "")).casefold() == "finished"
+        and "finished" in " ".join(status_label(match).casefold().replace("_", " ").replace("-", " ").split())
     ]
 
 
