@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import bpi_live_data
 
-from bpi_live_data import is_halftime, status_label
+from bpi_live_data import is_finished, is_halftime, status_label
 
 
 class StatusNormalizationTests(unittest.TestCase):
@@ -31,6 +31,13 @@ class StatusNormalizationTests(unittest.TestCase):
 
     def test_finished_status_can_be_normalized(self):
         self.assertIn("finished", status_label({"status": {"type": "finished"}}).casefold())
+        self.assertTrue(is_finished({"status": {"type": "finished"}}))
+        self.assertTrue(is_finished({"status": "finished"}))
+        self.assertTrue(is_finished({"status": ["Q4", "finished"]}))
+
+    def test_negated_finished_status_is_rejected(self):
+        self.assertFalse(is_finished({"status": "not finished"}))
+        self.assertFalse(is_finished({"status": "unfinished"}))
 
     @patch("bpi_live_data._get")
     def test_unfinished_is_not_returned_as_finished(self, mocked_get):

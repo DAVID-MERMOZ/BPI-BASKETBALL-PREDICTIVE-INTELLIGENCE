@@ -11,7 +11,7 @@ if str(ROOT) not in sys.path:
 
 import psycopg
 
-from bpi_live_data import LiveDataError, get_recent_finished_matches, _norm
+from bpi_live_data import LiveDataError, get_recent_finished_matches, _norm, is_finished, status_label
 from scripts.monitor_live import _load_quota_state, _quota_cooldown_active, _record_quota_limit, _clear_quota_limit
 from scripts.result_match_resolver import resolve_prediction
 
@@ -98,9 +98,9 @@ def collect_results(api_key=None, database_url=None):
 
                 home_score = _score(match.get("homeScore"))
                 away_score = _score(match.get("awayScore"))
-                status = match.get("status") or {}
-                if home_score is None or away_score is None or status.get("type") != "finished":
-                    logging.warning("Fixture fournisseur %s ignorée : statut final ou score incomplet.", provider_id)
+                status = status_label(match)
+                if home_score is None or away_score is None or not is_finished(match):
+                    logging.warning("Fixture fournisseur %s ignorée : statut final ou score incomplet (%s).", provider_id, status)
                     skipped += 1
                     continue
 
@@ -114,7 +114,7 @@ def collect_results(api_key=None, database_url=None):
                     ON CONFLICT (fixture_id) DO NOTHING
                     RETURNING fixture_id
                 """, (
-                    canonical_id, home_score, away_score, str(status.get("type")),
+                    canonical_id, home_score, away_score, status,
                     json.dumps(match, ensure_ascii=False),
                     f"Statut finished confirmé par DataSportsAPI; rapprochement {method}. {note} Identifiant fournisseur conservé dans provider_payload: {provider_id}.",
                 ))

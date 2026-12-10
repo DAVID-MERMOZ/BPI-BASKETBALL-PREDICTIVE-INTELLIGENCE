@@ -40,6 +40,17 @@ class FinalResultCollectorTests(unittest.TestCase):
 
     @patch("scripts.collect_results.get_recent_finished_matches")
     @patch("scripts.collect_results.psycopg.connect")
+    def test_text_finished_status_is_saved(self, connect, get_finished):
+        connection = MagicMock()
+        cursor = MagicMock()
+        connect.return_value.__enter__.return_value = connection
+        connection.cursor.return_value.__enter__.return_value = cursor
+        cursor.fetchall.return_value = [(123, "Home Club", "Away Club", None, None)]
+        get_finished.return_value = [{"id": 123, "sport": "basketball", "home": {"name": "Home Club"}, "away": {"name": "Away Club"}, "status": "finished", "homeScore": {"current": 91}, "awayScore": {"current": 87}}]
+        self.assertEqual(collect_results("api-key", "postgresql://test"), (1, 0))
+
+    @patch("scripts.collect_results.get_recent_finished_matches")
+    @patch("scripts.collect_results.psycopg.connect")
     def test_team_mismatch_is_not_saved(self, connect, get_finished):
         connection = MagicMock()
         cursor = MagicMock()

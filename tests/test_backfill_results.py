@@ -31,6 +31,15 @@ class BackfillParsingTests(unittest.TestCase):
         self.assertIsNone(home)
         self.assertIn("pas finished", reason)
 
+    def test_text_finished_status_is_accepted(self):
+        home, away, _ = parse_final_result(payload(status="finished"), PRED)
+        self.assertEqual((home, away), (81, 70))
+
+    def test_not_finished_status_is_rejected(self):
+        home, _, reason = parse_final_result(payload(status="not finished"), PRED)
+        self.assertIsNone(home)
+        self.assertIn("pas finished", reason)
+
     def test_team_name_mismatch_is_rejected(self):
         home, _, reason = parse_final_result(payload(away={"name": "Other Team"}), PRED)
         self.assertIsNone(home)
