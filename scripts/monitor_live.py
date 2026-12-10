@@ -124,6 +124,7 @@ def _clear_quota_limit(state):
 
 
 def _telegram_send(token, chat_id, message):
+    """Envoie un message et retourne les métadonnées Telegram sans exposer de secret."""
     response = requests.post(
         f"https://api.telegram.org/bot{token}/sendMessage",
         json={"chat_id": chat_id, "text": message, "disable_web_page_preview": True},
@@ -141,6 +142,15 @@ def _telegram_send(token, chat_id, message):
         description = str(payload.get("description") or "raison non précisée")
         error_code = payload.get("error_code") or response.status_code
         raise RuntimeError(f"Telegram a refusé l'envoi (code {error_code}) : {description}")
+
+    result = payload.get("result") or {}
+    destination = (result.get("chat") or {}).get("id")
+    message_id = result.get("message_id")
+    return {
+        "message_id": message_id,
+        "chat_matches_config": str(destination) == str(chat_id) if destination is not None else None,
+        "chat_type": (result.get("chat") or {}).get("type"),
+    }
 
 
 def _prediction_message(match, home, away, score_h, score_a, stats_h, stats_a, result, warnings):
@@ -306,26 +316,39 @@ def main():
                 match, home, away, score_h, score_a,
                 stats["home"], stats["away"], result, warnings
             )
-            _telegram_send(token, chat_id, message)
+            telegram_receipt = _telegram_send(token, chat_id, message)
             state[key] = {
-                "status": "telegram_sent",
+                "status": "telegram_accepted",
                 "home": home,
                 "away": away,
                 "halftime_score": [score_h, score_a],
-                # Ne marquer comme persistée que si Supabase a confirmé
-                # l'insertion ou l'existence de la prédiction.
-                # Si database_saved est False, le prochain cycle retentera
-                # la sauvegarde sans renvoyer l'alerte Telegram.
+                "telegram_message_id": telegram_receipt["message_id"],
+                "telegram_chat_matches_config": telegram_receipt["chat_matches_config"],
+                "telegram_chat_type": telegram_receipt["chat_type"],
+                "telegram_accepted_at_utc": _utc_now().isoformat(),
+                # L'API confirme l'acceptation, pas la lecture du message par l'utilisateur.
                 "database_saved": database_saved,
             }
             _save_state(state)
             sent += 1
+            logging.info(
+                "Telegram API a accepté le message: fixture=%s | message_id=%s | destination_config_match=%s | chat_type=%s.",
+                key,
+                telegram_receipt["message_id"],
+                telegram_receipt["chat_matches_config"],
+                telegram_receipt["chat_type"],
+            )
+            if telegram_receipt["chat_matches_config"] is False:
+                logging.error(
+                    "ALERTE CONFIGURATION: Telegram a accepté le message %s pour une destination différente du TELEGRAM_CHAT_ID configuré.",
+                    telegram_receipt["message_id"],
+                )
             if database_saved:
-                logging.info("Alerte envoyée et prédiction persistée pour le match %s.", key)
+                logging.info("Prédiction %s persistée dans Supabase.", key)
             else:
                 logging.warning(
-                    "Alerte envoyée pour le match %s, mais prédiction NON persistée dans Supabase; "
-                    "une nouvelle tentative aura lieu au prochain cycle.",
+                    "Alerte Telegram acceptée pour le match %s, mais prédiction NON persistée dans Supabase; "
+                    "une nouvelle tentative de sauvegarde aura lieu au prochain cycle.",
                     key,
                 )
         except (LiveDataError, requests.RequestException, ValueError, TypeError, RuntimeError) as exc:
