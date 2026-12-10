@@ -67,6 +67,16 @@ class ReplayTests(unittest.TestCase):
         text = rv.render(res)
         self.assertIn("Règle de décision", text)
 
+
+    def test_walk_forward_never_scores_initial_training_period(self):
+        matches = synthetic_matches(30)
+        variants = [rv.CURRENT]
+        table = rv.precompute(matches, variants, n_sims=1000)
+        series, chosen = rv.cross_validate(matches, table, variants, folds=5)
+        # The first 40% is training-only; only the final 60% is out-of-sample.
+        self.assertEqual(len(series["cur"][0]), 18)
+        self.assertEqual(len(chosen), 5)
+
     def test_selected_equals_current_when_only_current_available(self):
         res = rv.summarize(synthetic_matches(20), [rv.CURRENT], n_sims=1000)
         for m in res["metrics"]:
