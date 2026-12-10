@@ -26,6 +26,7 @@ from bpi_live_data import (
     get_match_statistics_diagnostic,
     is_halftime,
 )
+from bpi_odds import OddsError, analyze_live_odds, get_fixture_odds
 from bpi_validation import validate_halftime_data
 from engine import simulate_second_half
 from bpi_postgres import save_live_prediction
@@ -33,6 +34,53 @@ from bpi_postgres import save_live_prediction
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 STATE_PATH = Path("data/telegram_notified.json")
 QUOTA_STATE_PATH = Path("data/api_quota_state.json")
+
+
+def _compact_two_way(markets, limit=12):
+    """Copie compacte des marchés à deux issues, pour retrouver la structure réelle des cotes."""
+    out = []
+    for market in markets or []:
+        if not isinstance(market, dict):
+            continue
+        choices = market.get("choices") or market.get("outcomes") or market.get("selections") or []
+        if not isinstance(choices, list) or len(choices) != 2:
+            continue
+        out.append({
+            "key": market.get("key") or market.get("kind") or market.get("name"),
+            "period": market.get("period"), "line": market.get("line"),
+            "live": market.get("live"), "suspended": market.get("suspended"),
+            "choices": [
+                {"name": c.get("name") or c.get("label") or c.get("key"),
+                 "decimal": c.get("decimal", c.get("odds", c.get("price")))}
+                for c in choices if isinstance(c, dict)
+            ],
+        })
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _capture_odds(fixture_id, api_key):
+    """Photographie des cotes au moment de la prédiction, pour comparer plus tard le modèle au marché.
+
+    Ne bloque jamais la prédiction : toute erreur est enregistrée comme statut, sans exception.
+    Aucun ajustement des probabilités du modèle n'en découle.
+    """
+    captured_at = datetime.now(timezone.utc).isoformat()
+    try:
+        markets = get_fixture_odds(fixture_id, api_key)
+    except OddsError as exc:
+        return {"status": "ODDS_UNAVAILABLE", "reason": str(exc), "captured_at": captured_at}
+    except Exception as exc:  # pragma: no cover - filet de sécurité
+        return {"status": "ODDS_UNAVAILABLE", "reason": type(exc).__name__, "captured_at": captured_at}
+    snapshot = analyze_live_odds(markets, None, now=captured_at)
+    return {
+        "status": snapshot["status"],
+        "captured_at": captured_at,
+        "raw_market_count": len(markets),
+        "usable_markets": snapshot["markets"],
+        "raw_two_way_markets": _compact_two_way(markets),
+    }
 
 
 def _name(obj):
@@ -208,6 +256,7 @@ def main():
     skipped_status = 0
     skipped_saved = 0
     processed = 0
+    odds_enabled = True
 
     for match in matches:
         if not isinstance(match, dict):
@@ -257,6 +306,13 @@ def main():
                 logging.warning("Match %s ignoré : validation bloquante : %s", key, " | ".join(errors))
                 continue
             result = simulate_second_half(score_h, score_a, stats["home"], stats["away"])
+            odds_snapshot = None
+            if odds_enabled:
+                odds_snapshot = _capture_odds(fixture_id, api_key)
+                reason = str(odds_snapshot.get("reason") or "")
+                if odds_snapshot["status"] == "ODDS_UNAVAILABLE" and ("403" in reason or "429" in reason):
+                    odds_enabled = False  # inutile de réessayer pendant ce cycle
+                    logging.warning("Cotes désactivées pour ce cycle : %s", reason)
             # La prédiction est écrite dans Supabase avant toute tentative Telegram.
             # Une panne temporaire de Supabase ne doit plus bloquer Telegram.
             # Si l'alerte a déjà été envoyée, le prochain cycle retente uniquement
@@ -272,7 +328,8 @@ def main():
                     away_team=away,
                     halftime_home=score_h,
                     halftime_away=score_a,
-                    stats={"home": stats["home"], "away": stats["away"], "validation_warnings": warnings},
+                    stats={"home": stats["home"], "away": stats["away"], "validation_warnings": warnings,
+                           "market_odds": odds_snapshot},
                     prediction=result,
                     workflow_run=os.getenv("GITHUB_RUN_ID"),
                     database_url=database_url,
