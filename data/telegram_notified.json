@@ -1697,5 +1697,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T18:46:10.663857+00:00",
     "database_saved": true
+  },
+  "1323155": {
+    "status": "telegram_accepted",
+    "home": "Team Fog Næstved",
+    "away": "Horsens IC",
+    "halftime_score": [
+      45,
+      41
+    ],
+    "telegram_message_id": 196,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T18:51:08.745568+00:00",
+    "database_saved": true
+  },
+  "1157854": {
+    "status": "telegram_accepted",
+    "home": "Legia Warszawa",
+    "away": "GTK Gliwice",
+    "halftime_score": [
+      47,
+      41
+    ],
+    "telegram_message_id": 197,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T18:51:11.167233+00:00",
+    "database_saved": true
   }
 }
