@@ -1417,5 +1417,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T15:36:08.195766+00:00",
     "database_saved": true
+  },
+  "1322890": {
+    "status": "telegram_accepted",
+    "home": "Gence BK Ganja",
+    "away": "BC Rilski Sportist",
+    "halftime_score": [
+      41,
+      29
+    ],
+    "telegram_message_id": 176,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T15:51:05.647139+00:00",
+    "database_saved": true
   }
 }
