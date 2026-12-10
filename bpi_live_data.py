@@ -61,7 +61,7 @@ def get_recent_finished_matches(api_key, minutes=30):
     return [
         match for match in data
         if isinstance(match, dict)
-        and "finished" in " ".join(status_label(match).casefold().replace("_", " ").replace("-", " ").split()).split()
+        and is_finished(match)
     ]
 
 
@@ -253,6 +253,13 @@ def status_label(match):
         " ".join(_status_text(value).split()) for value in values if value not in (None, "", {})
     )
     return label or "statut non renseigné"
+
+
+def is_finished(match):
+    """Confirme uniquement le jeton exact 'finished', sans statut négatif."""
+    import re
+    tokens = re.findall(r"[a-z]+", status_label(match).casefold())
+    return "finished" in tokens and not {"not", "unfinished"}.intersection(tokens)
 
 
 def is_halftime(match):
