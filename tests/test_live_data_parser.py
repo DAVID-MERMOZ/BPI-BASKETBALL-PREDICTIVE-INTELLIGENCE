@@ -1,6 +1,6 @@
 import unittest
 
-from bpi_live_data import LiveDataError, extract_first_half_inputs
+from bpi_live_data import LiveDataError, extract_first_half_inputs, is_halftime
 
 
 def item(key, home_value, home_total=None, away_value=None, away_total=None):
@@ -76,6 +76,21 @@ class LiveBasketballParserTests(unittest.TestCase):
         self.assertIsNone(stats["home"]["tov"])
         self.assertIsNone(stats["away"]["orb"])
         self.assertEqual(stats["home"]["fga"], 20)
+
+
+class HalftimeStatusTests(unittest.TestCase):
+    def test_halftime_description_is_recognized(self):
+        self.assertTrue(is_halftime({"status": {"description": "Halftime"}}))
+
+    def test_nested_and_alternate_status_fields_are_recognized(self):
+        self.assertTrue(is_halftime({"status": {"status": {"name": "Half Time"}}}))
+        self.assertTrue(is_halftime({"gameStatus": "HALF_TIME"}))
+        self.assertTrue(is_halftime({"period": {"description": "Half break"}}))
+
+    def test_live_quarter_and_finished_are_not_halftime(self):
+        self.assertFalse(is_halftime({"status": {"description": "2nd Quarter"}}))
+        self.assertFalse(is_halftime({"status": {"type": "finished"}}))
+        self.assertFalse(is_halftime({"status": "inprogress"}))
 
 
 if __name__ == "__main__":
