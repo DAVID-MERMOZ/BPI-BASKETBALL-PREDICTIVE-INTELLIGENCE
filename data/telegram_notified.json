@@ -1185,5 +1185,25 @@
       38
     ],
     "database_saved": true
+  },
+  "1781889": {
+    "status": "telegram_sent",
+    "home": "Panama U16",
+    "away": "Nicaragua U16",
+    "halftime_score": [
+      50,
+      18
+    ],
+    "database_saved": true
+  },
+  "1319747": {
+    "status": "telegram_sent",
+    "home": "Ohio State Buckeyes",
+    "away": "Grand Valley State Lakers",
+    "halftime_score": [
+      42,
+      33
+    ],
+    "database_saved": true
   }
 }
