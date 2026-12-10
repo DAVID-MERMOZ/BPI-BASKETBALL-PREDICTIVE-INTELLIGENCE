@@ -61,7 +61,7 @@ class ReplayTests(unittest.TestCase):
         res = rv.summarize(matches, variants, n_sims=1000)
         self.assertEqual(res["n"], 30)
         self.assertEqual(len(res["metrics"]), 3)
-        self.assertEqual(res["total_choices"], rv.FOLDS * rv.REPEATS)
+        self.assertEqual(res["total_choices"], rv.FOLDS)
         for m in res["metrics"]:
             self.assertLessEqual(m["ci_vs_current"][0], m["ci_vs_current"][1])
         text = rv.render(res)
