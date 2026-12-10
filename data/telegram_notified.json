@@ -1753,5 +1753,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T18:56:13.454641+00:00",
     "database_saved": true
+  },
+  "1868671": {
+    "status": "telegram_accepted",
+    "home": "Keila Youth",
+    "away": "Haljala NGU",
+    "halftime_score": [
+      39,
+      36
+    ],
+    "telegram_message_id": 200,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T19:06:09.594899+00:00",
+    "database_saved": true
   }
 }
