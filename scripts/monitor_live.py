@@ -25,6 +25,7 @@ from bpi_live_data import (
     get_live_matches,
     get_match_statistics_diagnostic,
     is_halftime,
+    status_label,
 )
 from bpi_market import MarketOddsSession
 from bpi_validation import validate_halftime_data
@@ -218,10 +219,7 @@ def main():
         if not isinstance(match, dict):
             logging.warning("Entrée LIVE ignorée : format %s au lieu d'un objet.", type(match).__name__)
             continue
-        status = match.get("status") or {}
-        status_label = " / ".join(
-            str(status.get(k) or "") for k in ("description", "shortName", "type")
-        ).strip(" /") or "statut non renseigné"
+        match_status_label = status_label(match)
         fixture_id = _fixture_id(match)
         home = _name(match.get("home"))
         away = _name(match.get("away"))
@@ -229,7 +227,7 @@ def main():
             skipped_status += 1
             logging.info(
                 "SKIP statut: fixture=%s | %s - %s | fournisseur_status=%s",
-                fixture_id or "sans_id", home, away, status_label,
+                fixture_id or "sans_id", home, away, match_status_label,
             )
             continue
         halftime_count += 1
