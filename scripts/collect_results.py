@@ -75,17 +75,45 @@ def collect_results(api_key=None, database_url=None):
                 for row in cur.fetchall()
             ]
 
+            # Revisit durable unmatched fixtures even after they leave the provider's 30-minute window.
+            cur.execute("""
+                SELECT provider_fixture_id, provider_payload
+                FROM public.bpi_unmatched_provider_results
+                WHERE resolution_status = 'pending'
+                ORDER BY last_seen_at_utc ASC
+                LIMIT 250
+            """)
+            pending_payloads = {}
+            for provider_id, payload in cur.fetchall():
+                if isinstance(payload, str):
+                    payload = json.loads(payload)
+                if isinstance(payload, dict):
+                    pending_payloads[int(provider_id)] = payload
+            # Fresh provider payload takes precedence over its archived copy.
+            for match in finished:
+                if isinstance(match, dict) and isinstance(match.get("id"), int):
+                    pending_payloads[match["id"]] = match
+
             saved = 0
             skipped = 0
             unmatched_finished = 0
-            logging.info("%d prédiction(s) distincte(s) disponibles pour rapprochement.", len(predictions))
-            for match in finished:
+            logging.info("%d prédiction(s) distincte(s) disponibles; %d fixture(s) en attente à réexaminer.",
+                         len(predictions), len(pending_payloads))
+            for match in pending_payloads.values():
                 provider_id = match.get("id")
                 if isinstance(provider_id, bool) or not isinstance(provider_id, int):
                     skipped += 1
                     continue
                 if str(match.get("sport") or "").casefold() != "basketball":
                     logging.warning("Fixture fournisseur %s ignorée : sport différent de basketball.", provider_id)
+                    skipped += 1
+                    continue
+
+                status = status_label(match)
+                home_score = _score(match.get("homeScore"))
+                away_score = _score(match.get("awayScore"))
+                if home_score is None or away_score is None or not is_finished(match):
+                    logging.warning("Fixture fournisseur %s ignorée : statut final ou score incomplet (%s).", provider_id, status)
                     skipped += 1
                     continue
 
@@ -104,16 +132,8 @@ def collect_results(api_key=None, database_url=None):
                             last_seen_at_utc = now(),
                             attempts = public.bpi_unmatched_provider_results.attempts + 1
                         WHERE public.bpi_unmatched_provider_results.resolution_status = 'pending'
-                    """, (provider_id, json.dumps(match, ensure_ascii=False), status_label(match)))
+                    """, (provider_id, json.dumps(match, ensure_ascii=False), status))
                     logging.info("Fixture fournisseur %s conservée en file de rapprochement (%s) : %s", provider_id, method, note)
-                    skipped += 1
-                    continue
-
-                home_score = _score(match.get("homeScore"))
-                away_score = _score(match.get("awayScore"))
-                status = status_label(match)
-                if home_score is None or away_score is None or not is_finished(match):
-                    logging.warning("Fixture fournisseur %s ignorée : statut final ou score incomplet (%s).", provider_id, status)
                     skipped += 1
                     continue
 
