@@ -1205,5 +1205,65 @@
       33
     ],
     "database_saved": true
+  },
+  "1322677": {
+    "status": "telegram_sent",
+    "home": "Ferro Carril Oeste",
+    "away": "Peñarol",
+    "halftime_score": [
+      37,
+      40
+    ],
+    "database_saved": true
+  },
+  "1322905": {
+    "status": "telegram_sent",
+    "home": "Austin Spurs",
+    "away": "Memphis Hustle",
+    "halftime_score": [
+      56,
+      55
+    ],
+    "database_saved": true
+  },
+  "1322907": {
+    "status": "telegram_sent",
+    "home": "Salt Lake City Stars",
+    "away": "Santa Cruz Warriors",
+    "halftime_score": [
+      69,
+      55
+    ],
+    "database_saved": true
+  },
+  "1152610": {
+    "status": "telegram_sent",
+    "home": "Baylor Bears",
+    "away": "Queens Royals",
+    "halftime_score": [
+      36,
+      34
+    ],
+    "database_saved": true
+  },
+  "1303439": {
+    "status": "telegram_sent",
+    "home": "Murray State Racers",
+    "away": "Arkansas-Pine Bluff Golden Lions",
+    "halftime_score": [
+      44,
+      30
+    ],
+    "database_saved": true
+  },
+  "1303440": {
+    "status": "telegram_sent",
+    "home": "Southern Illinois Salukis",
+    "away": "Southeast Missouri State",
+    "halftime_score": [
+      35,
+      30
+    ],
+    "database_saved": true
   }
 }
