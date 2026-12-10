@@ -7,9 +7,9 @@ Principe
   observée en première mi-temps, l'efficacité « neutre » vers laquelle on revient,
   et un facteur de rythme pour la seconde mi-temps.
 - Pour éviter de choisir le réglage qui s'ajuste au hasard de 100 matchs, on utilise
-  une validation croisée répétée : le réglage est choisi sur une partie des matchs,
-  puis mesuré sur les matchs mis de côté. Seules ces mesures « hors échantillon »
-  comptent.
+  une validation walk-forward : le réglage est choisi sur les matchs passés,
+  puis mesuré sur le bloc chronologique suivant. Seules ces mesures « hors
+  échantillon » comptent.
 - Comparaison avec le moteur actuel et avec une régression sur le score à la mi-temps
   (elle aussi ajustée uniquement sur la partie d'apprentissage).
 """
@@ -84,7 +84,7 @@ def _select(matches, table, variants, train):
     best, best_score = CURRENT, 1.0
     for v in variants:
         err = _errors(matches, table, v, train)
-        score = sum((sum(e[k] for e in err) / len(train)) / base[k] for k in range(3)) / 3
+        score = sum((sum(e[k] for e in err) / len(train)) / max(base[k], 1e-9) for k in range(3)) / 3
         if score < best_score - 1e-12:
             best, best_score = v, score
     return best
@@ -138,9 +138,11 @@ def cross_validate(matches, table, variants, folds=FOLDS, repeats=1, seed=7):
 
 
 def summarize(matches, variants, n_sims=N_SIMS):
+    n = len(matches)
+    if n < 11:
+        return {"n": n, "insufficient_oos": True, "n_variants": len(variants)}
     table = precompute(matches, variants, n_sims)
     series, chosen = cross_validate(matches, table, variants)
-    n = len(matches)
     mean = lambda v: sum(v) / len(v)
     labels = ("Brier (vainqueur)", "Erreur total (pts)", "Erreur écart (pts)")
     metrics = []
@@ -173,6 +175,8 @@ def summarize(matches, variants, n_sims=N_SIMS):
 def render(res):
     if not res.get("n"):
         return "Aucun match exploitable pour le banc d'essai."
+    if res.get("insufficient_oos"):
+        return f"Seulement {res['n']} matchs exploitables : minimum 11 requis pour produire un bloc hors échantillon. Aucune comparaison n'est calculée."
     verdict = lambda lo, hi: "meilleur" if hi < 0 else "moins bon" if lo > 0 else "pas de différence démontrable"
     lines = [
         f"## Banc d'essai du moteur sur {res['n']} matchs ({res['n_variants']} variantes, validation croisée)",
