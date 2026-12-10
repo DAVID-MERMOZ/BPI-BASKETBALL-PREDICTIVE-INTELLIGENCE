@@ -1921,5 +1921,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T21:01:15.761040+00:00",
     "database_saved": true
+  },
+  "1303451": {
+    "status": "telegram_accepted",
+    "home": "Portland Pilots",
+    "away": "Lamar Cardinals",
+    "halftime_score": [
+      48,
+      38
+    ],
+    "telegram_message_id": 213,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-10T21:56:05.232017+00:00",
+    "database_saved": true
   }
 }
