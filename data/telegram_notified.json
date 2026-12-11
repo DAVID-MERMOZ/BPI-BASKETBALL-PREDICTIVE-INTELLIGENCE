@@ -2005,5 +2005,47 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T00:41:08.100854+00:00",
     "database_saved": true
+  },
+  "1323245": {
+    "status": "telegram_accepted",
+    "home": "Fordham Rams",
+    "away": "Bryant Bulldogs",
+    "halftime_score": [
+      41,
+      25
+    ],
+    "telegram_message_id": 219,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T00:46:08.302759+00:00",
+    "database_saved": true
+  },
+  "1323246": {
+    "status": "telegram_accepted",
+    "home": "Illinois State Redbirds",
+    "away": "Long Beach State 49ers",
+    "halftime_score": [
+      45,
+      33
+    ],
+    "telegram_message_id": 220,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T00:46:10.830831+00:00",
+    "database_saved": true
+  },
+  "855273": {
+    "status": "telegram_accepted",
+    "home": "Delfines de Salinas",
+    "away": "Bravos de Cidra",
+    "halftime_score": [
+      37,
+      31
+    ],
+    "telegram_message_id": 221,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T00:46:14.784085+00:00",
+    "database_saved": true
   }
 }
