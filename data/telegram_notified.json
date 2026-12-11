@@ -2817,5 +2817,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T16:46:13.706890+00:00",
     "database_saved": true
+  },
+  "1842424": {
+    "status": "telegram_accepted",
+    "home": "Naxçıvan BK",
+    "away": "Sumgayit BK",
+    "halftime_score": [
+      40,
+      49
+    ],
+    "telegram_message_id": 280,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T16:56:06.662312+00:00",
+    "database_saved": true
   }
 }
