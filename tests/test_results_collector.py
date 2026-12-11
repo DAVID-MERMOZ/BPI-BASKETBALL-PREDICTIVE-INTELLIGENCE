@@ -5,6 +5,15 @@ from scripts.collect_results import collect_results, _score
 
 
 class FinalResultCollectorTests(unittest.TestCase):
+    def setUp(self):
+        # Unit tests must not inherit the real persisted provider cooldown.
+        self.quota_state_patcher = patch("scripts.collect_results._load_quota_state", return_value={})
+        self.cooldown_patcher = patch("scripts.collect_results._quota_cooldown_active", return_value=False)
+        self.quota_state_patcher.start()
+        self.cooldown_patcher.start()
+        self.addCleanup(self.quota_state_patcher.stop)
+        self.addCleanup(self.cooldown_patcher.stop)
+
     def test_score_requires_nonnegative_integer(self):
         self.assertEqual(_score({"current": 88}), 88)
         self.assertIsNone(_score({"current": -1}))
