@@ -2047,5 +2047,47 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T00:46:14.784085+00:00",
     "database_saved": true
+  },
+  "1323244": {
+    "status": "telegram_accepted",
+    "home": "Delaware Fightin Blue Hens",
+    "away": "William And Mary Tribe",
+    "halftime_score": [
+      47,
+      38
+    ],
+    "telegram_message_id": 222,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T00:51:10.424468+00:00",
+    "database_saved": true
+  },
+  "1323249": {
+    "status": "telegram_accepted",
+    "home": "Virginia Tech Hokies",
+    "away": "Maryland Eastern Shore Hawks",
+    "halftime_score": [
+      46,
+      27
+    ],
+    "telegram_message_id": 223,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T00:51:12.723645+00:00",
+    "database_saved": true
+  },
+  "1323301": {
+    "status": "telegram_accepted",
+    "home": "St. John's Red Storm",
+    "away": "Georgetown Hoyas",
+    "halftime_score": [
+      31,
+      22
+    ],
+    "telegram_message_id": 224,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T00:51:15.474514+00:00",
+    "database_saved": true
   }
 }
