@@ -2593,5 +2593,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T09:36:08.439174+00:00",
     "database_saved": true
+  },
+  "1842423": {
+    "status": "telegram_accepted",
+    "home": "NTD Baku",
+    "away": "Landau Lions",
+    "halftime_score": [
+      37,
+      46
+    ],
+    "telegram_message_id": 262,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T13:51:06.161217+00:00",
+    "database_saved": true
   }
 }
