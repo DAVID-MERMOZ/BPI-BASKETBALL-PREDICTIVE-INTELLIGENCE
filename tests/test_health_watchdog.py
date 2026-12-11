@@ -1,4 +1,10 @@
+import os
 from datetime import datetime, timezone
+
+os.environ.setdefault("GITHUB_REPOSITORY", "owner/repo")
+os.environ.setdefault("GITHUB_TOKEN", "test-token")
+os.environ.setdefault("TELEGRAM_BOT_TOKEN", "test-token")
+os.environ.setdefault("TELEGRAM_CHAT_ID", "test-chat")
 
 from scripts.health_watchdog import quota_cooldown_issue
 
