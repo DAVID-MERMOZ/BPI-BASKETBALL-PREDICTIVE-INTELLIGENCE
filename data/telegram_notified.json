@@ -2397,5 +2397,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T02:16:07.199238+00:00",
     "database_saved": true
+  },
+  "1921034": {
+    "status": "telegram_accepted",
+    "home": "Dallas Mavericks",
+    "away": "Portland Trail Blazers",
+    "halftime_score": [
+      69,
+      55
+    ],
+    "telegram_message_id": 247,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T02:21:03.479523+00:00",
+    "database_saved": true
   }
 }
