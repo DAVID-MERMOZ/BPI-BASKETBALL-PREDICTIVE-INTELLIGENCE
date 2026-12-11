@@ -48,8 +48,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -f data/api_quota_state.json ]; then
             git add data/api_quota_state.json
+            [ -f data/backfill_attempts.json ] && git add data/backfill_attempts.json
             if ! git diff --cached --quiet; then
               git commit -m "chore: persist BPI API quota cooldown"
+              git pull -q --rebase origin main || true
               git push
             fi
           fi

@@ -74,8 +74,19 @@ class CatchUpTests(unittest.TestCase):
         self.assertEqual(run_catch_up("k", "postgresql://x"), (3, 1))
         kwargs = mock_backfill.call_args.kwargs
         self.assertTrue(kwargs["apply"])
-        self.assertEqual((kwargs["since_hours"], kwargs["min_age_hours"], kwargs["max_quota_waits"]), (72, 3, 1))
-        self.assertLessEqual(kwargs["limit"], 25)
+        self.assertEqual((kwargs["since_hours"], kwargs["min_age_hours"], kwargs["max_quota_waits"]), (72, 3, 0))
+        self.assertLessEqual(kwargs["limit"], 12)
+        self.assertGreaterEqual(kwargs["pause"], 4.0)  # au plus 15 requêtes par minute
+
+    def test_should_try_rules(self):
+        from scripts.backfill_results import should_try
+        now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
+        self.assertTrue(should_try(None, now))
+        recent = {"n": 1, "last": "2026-12-11T09:00:00+00:00"}
+        old = {"n": 1, "last": "2026-12-11T04:00:00+00:00"}
+        self.assertFalse(should_try(recent, now))
+        self.assertTrue(should_try(old, now))
+        self.assertFalse(should_try({"n": 4, "last": "2026-12-01T00:00:00+00:00"}, now))
 
 
 if __name__ == "__main__":

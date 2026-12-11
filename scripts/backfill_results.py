@@ -78,8 +78,42 @@ def _since_value(since, since_hours, now=None):
     return since
 
 
+ATTEMPTS_PATH = ROOT / "data" / "backfill_attempts.json"
+RETRY_HOURS = 6
+MAX_ATTEMPTS = 4
+
+
+def load_attempts(path=ATTEMPTS_PATH):
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_attempts(attempts, path=ATTEMPTS_PATH):
+    try:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(json.dumps(attempts, indent=2, sort_keys=True), encoding="utf-8")
+    except OSError as exc:
+        logging.warning("État des tentatives non enregistré : %s", type(exc).__name__)
+
+
+def should_try(entry, now, retry_hours=RETRY_HOURS, max_attempts=MAX_ATTEMPTS):
+    """Un match déjà essayé n'est pas réinterrogé avant retry_hours, ni plus de max_attempts fois."""
+    if not entry:
+        return True
+    if int(entry.get("n", 0)) >= max_attempts:
+        return False
+    try:
+        last = datetime.fromisoformat(entry["last"])
+    except (KeyError, ValueError, TypeError):
+        return True
+    return now - last >= timedelta(hours=retry_hours)
+
+
 def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="2026-12-02", min_age_hours=4,
-             since_hours=None, max_quota_waits=None):
+             since_hours=None, max_quota_waits=None, attempts=None, on_quota=None):
     import psycopg
 
     if max_quota_waits is None:
@@ -100,9 +134,12 @@ def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="202
                   AND p.created_at_utc <= now() - make_interval(hours => %s)
                 ORDER BY p.fixture_id, p.created_at_utc ASC
                 LIMIT %s
-            """, (since, int(min_age_hours), limit))
+            """, (since, int(min_age_hours), limit * 4 if attempts is not None else limit))
             pending = [{"fixture_id": int(r[0]), "home_team": str(r[1]), "away_team": str(r[2])}
                        for r in cur.fetchall()]
+            if attempts is not None:
+                now = datetime.now(timezone.utc)
+                pending = [p for p in pending if should_try(attempts.get(str(p["fixture_id"])), now)][:limit]
             logging.info("%d prédiction(s) sans résultat à examiner (mode %s).",
                          len(pending), "ÉCRITURE" if apply else "SIMULATION")
             for pred in pending:
@@ -120,6 +157,8 @@ def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="202
                                 continue
                             logging.warning("Limite API toujours atteinte : arrêt propre. Relancer plus tard.")
                             quota_stop = True
+                            if on_quota:
+                                on_quota()
                             break
                         logging.warning("Fixture %s : %s", pred["fixture_id"], exc)
                         rejected += 1
@@ -127,14 +166,19 @@ def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="202
                 if quota_stop:
                     break
                 if payload is None:
+                    _note_attempt(attempts, pred["fixture_id"])
+                    time.sleep(pause)
                     continue
                 home, away, detail = parse_final_result(payload, pred)
                 if home is None:
+                    _note_attempt(attempts, pred["fixture_id"])
                     rejected += 1
                     logging.info("Fixture %s (%s - %s) non retenue : %s",
                                  pred["fixture_id"], pred["home_team"], pred["away_team"], detail)
                 else:
                     found += 1
+                    if attempts is not None:
+                        attempts.pop(str(pred["fixture_id"]), None)
                     logging.info("Fixture %s (%s - %s) : %s-%s confirmé finished.",
                                  pred["fixture_id"], pred["home_team"], pred["away_team"], home, away)
                     if apply:
@@ -157,19 +201,42 @@ def backfill(api_key, database_url, apply=False, limit=60, pause=2.0, since="202
     return found, rejected
 
 
-def run_catch_up(api_key, database_url):
+def _note_attempt(attempts, fixture_id):
+    if attempts is None:
+        return
+    entry = attempts.get(str(fixture_id), {})
+    attempts[str(fixture_id)] = {"n": int(entry.get("n", 0)) + 1,
+                                 "last": datetime.now(timezone.utc).isoformat()}
+
+
+def run_catch_up(api_key, database_url, on_quota=None):
     """Rattrapage appelé à chaque lancement du collecteur, sans jamais le faire échouer.
 
     Le minuteur de GitHub peut espacer les lancements de plusieurs heures, alors que la collecte
     normale ne regarde que les 30 dernières minutes. Ce passage reprend donc tous les matchs
     prédits depuis moins de 72 h, terminés depuis au moins 3 h, qui n'ont toujours pas de résultat.
     """
+    attempts = load_attempts()
     try:
-        return backfill(api_key, database_url, apply=True, limit=25, pause=1.5,
-                        since_hours=72, min_age_hours=3, max_quota_waits=1)
+        # Prudent : au plus 12 requêtes, ≤ 15 par minute, jamais deux fois le même match en moins de 6 h.
+        return backfill(api_key, database_url, apply=True, limit=12, pause=4.0,
+                        since_hours=72, min_age_hours=3, max_quota_waits=0,
+                        attempts=attempts, on_quota=on_quota)
     except Exception as exc:  # le rattrapage est accessoire : ne jamais bloquer la collecte
         logging.warning("Rattrapage ignoré : %s", type(exc).__name__)
         return 0, 0
+    finally:
+        cutoff = datetime.now(timezone.utc) - timedelta(days=5)
+        for key in [k for k, v in attempts.items() if _old(v, cutoff)]:
+            attempts.pop(key, None)
+        save_attempts(attempts)
+
+
+def _old(entry, cutoff):
+    try:
+        return datetime.fromisoformat(entry["last"]) < cutoff
+    except (KeyError, ValueError, TypeError):
+        return True
 
 
 def main():

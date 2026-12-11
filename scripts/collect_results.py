@@ -212,6 +212,9 @@ if __name__ == "__main__":
     # Rattrapage des matchs que la fenêtre de 30 minutes n'a pas vus (lancements GitHub espacés).
     if not _quota_cooldown_active(_load_quota_state()):
         from scripts.backfill_results import run_catch_up
-        run_catch_up(os.getenv("DATASPORTSAPI_API_KEY", "").strip(), os.getenv("DATABASE_URL", "").strip())
+        run_catch_up(
+            os.getenv("DATASPORTSAPI_API_KEY", "").strip(), os.getenv("DATABASE_URL", "").strip(),
+            on_quota=lambda: _record_quota_limit(_load_quota_state()),
+        )
     if failed:
         raise SystemExit(1)
