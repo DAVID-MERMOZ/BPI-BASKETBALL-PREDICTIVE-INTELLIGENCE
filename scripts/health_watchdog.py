@@ -6,6 +6,7 @@ No prediction data is changed by this script.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import sys
@@ -68,6 +69,38 @@ def load_state():
         return {}
 
 
+def load_quota_state():
+    """Read the persisted provider cooldown without triggering any API call."""
+    url = f"{API}/repos/{REPO}/contents/data/api_quota_state.json?ref=main"
+    try:
+        payload = request_json(url)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return {}
+        raise
+    encoded = payload.get("content", "")
+    if not encoded:
+        return {}
+    return json.loads(base64.b64decode(encoded).decode("utf-8"))
+
+
+def quota_cooldown_issue(quota_state, now):
+    """Return a watchdog issue while the live scanner is intentionally paused."""
+    retry_at = quota_state.get("retry_after_utc")
+    if not retry_at:
+        return None
+    try:
+        retry = datetime.fromisoformat(retry_at.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return "État de quota illisible"
+    if retry.tzinfo is None:
+        retry = retry.replace(tzinfo=timezone.utc)
+    if now < retry:
+        count = quota_state.get("consecutive_429", "inconnu")
+        return f"Scanner suspendu par le quota fournisseur jusqu'au {retry.astimezone(timezone.utc).isoformat()} (429 consécutifs={count})"
+    return None
+
+
 def save_state(state):
     os.makedirs("data", exist_ok=True)
     with open(STATE_PATH, "w", encoding="utf-8") as f:
@@ -111,6 +144,16 @@ def main():
                 else:
                     issue = None
                     detail = f"Dernier run réussi #{run.get('id')}, âge={age} min"
+
+            if key == "live_monitor":
+                quota_state = load_quota_state()
+                quota_issue = quota_cooldown_issue(quota_state, now)
+                if quota_issue:
+                    issue = quota_issue
+                    detail = (
+                        f"Le dernier run GitHub peut être vert sans scan réel; "
+                        f"cooldown DataSportsAPI actif, retry_after_utc={quota_state.get('retry_after_utc')}"
+                    )
 
             previous = state.get(key, {}).get("issue")
             if issue:
