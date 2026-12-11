@@ -2831,5 +2831,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T16:56:06.662312+00:00",
     "database_saved": true
+  },
+  "1323350": {
+    "status": "telegram_accepted",
+    "home": "Birštono Milasta",
+    "away": "Šilalės Lūšis",
+    "halftime_score": [
+      50,
+      35
+    ],
+    "telegram_message_id": 281,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:36:11.912462+00:00",
+    "database_saved": true
+  },
+  "1323367": {
+    "status": "telegram_accepted",
+    "home": "Ukmergės SC-Jusema",
+    "away": "Varėnos Glasbee-KRS",
+    "halftime_score": [
+      53,
+      26
+    ],
+    "telegram_message_id": 282,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:36:14.490774+00:00",
+    "database_saved": true
   }
 }
