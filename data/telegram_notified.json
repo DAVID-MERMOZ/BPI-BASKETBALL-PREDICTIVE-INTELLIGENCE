@@ -2691,5 +2691,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T14:51:16.196307+00:00",
     "database_saved": true
+  },
+  "2071177": {
+    "status": "telegram_accepted",
+    "home": "Grêmio Náutico União U15",
+    "away": "Foz Basquete U15",
+    "halftime_score": [
+      40,
+      24
+    ],
+    "telegram_message_id": 270,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T15:46:05.183855+00:00",
+    "database_saved": true
+  },
+  "1323498": {
+    "status": "telegram_accepted",
+    "home": "Sparta and K Vidnoe",
+    "away": "Neftyanik-Titan Omsk Oblast",
+    "halftime_score": [
+      49,
+      35
+    ],
+    "telegram_message_id": 271,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T15:46:07.683566+00:00",
+    "database_saved": true
   }
 }
