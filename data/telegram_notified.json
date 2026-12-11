@@ -2929,5 +2929,61 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T17:41:16.260918+00:00",
     "database_saved": true
+  },
+  "1996626": {
+    "status": "telegram_accepted",
+    "home": "BS Ridzene 2 U13",
+    "away": "RBS Jugla U13",
+    "halftime_score": [
+      46,
+      13
+    ],
+    "telegram_message_id": 288,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:46:08.328712+00:00",
+    "database_saved": true
+  },
+  "1323257": {
+    "status": "telegram_accepted",
+    "home": "Texas San Antonio Roadrunners",
+    "away": "Denver Pioneers",
+    "halftime_score": [
+      35,
+      45
+    ],
+    "telegram_message_id": 289,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:46:10.645987+00:00",
+    "database_saved": true
+  },
+  "2086365": {
+    "status": "telegram_accepted",
+    "home": "C.A. Paulistano U15",
+    "away": "Olympico Club U15",
+    "halftime_score": [
+      51,
+      28
+    ],
+    "telegram_message_id": 290,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:46:12.449127+00:00",
+    "database_saved": true
+  },
+  "1323466": {
+    "status": "telegram_accepted",
+    "home": "Achilleas Kaimakliou",
+    "away": "AEL Limassol B.C.",
+    "halftime_score": [
+      28,
+      40
+    ],
+    "telegram_message_id": 291,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:46:16.225000+00:00",
+    "database_saved": true
   }
 }
