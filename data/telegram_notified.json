@@ -2271,5 +2271,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T01:41:06.452524+00:00",
     "database_saved": true
+  },
+  "1454621": {
+    "status": "telegram_accepted",
+    "home": "Brooklyn Nets",
+    "away": "New Orleans Pelicans",
+    "halftime_score": [
+      53,
+      53
+    ],
+    "telegram_message_id": 238,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:46:19.889281+00:00",
+    "database_saved": true
   }
 }
