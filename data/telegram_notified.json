@@ -2719,5 +2719,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T15:46:07.683566+00:00",
     "database_saved": true
+  },
+  "1954799": {
+    "status": "telegram_accepted",
+    "home": "Basketbola Klase U17",
+    "away": "Horsholm 79ers U17",
+    "halftime_score": [
+      36,
+      35
+    ],
+    "telegram_message_id": 273,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T16:21:10.807077+00:00",
+    "database_saved": true
+  },
+  "1323497": {
+    "status": "telegram_accepted",
+    "home": "Energiya Ivanovo",
+    "away": "Nadezhda Orenburg Oblast",
+    "halftime_score": [
+      36,
+      33
+    ],
+    "telegram_message_id": 274,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T16:21:13.793279+00:00",
+    "database_saved": true
   }
 }
