@@ -2187,5 +2187,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T01:01:10.785854+00:00",
     "database_saved": true
+  },
+  "1656558": {
+    "status": "telegram_accepted",
+    "home": "Orlando Magic",
+    "away": "Chicago Bulls",
+    "halftime_score": [
+      53,
+      54
+    ],
+    "telegram_message_id": 232,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:06:05.384863+00:00",
+    "database_saved": true
   }
 }
