@@ -2509,5 +2509,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T04:11:07.773003+00:00",
     "database_saved": true
+  },
+  "1572738": {
+    "status": "telegram_accepted",
+    "home": "Los Angeles Lakers",
+    "away": "Utah Jazz",
+    "halftime_score": [
+      62,
+      64
+    ],
+    "telegram_message_id": 255,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T04:21:06.034576+00:00",
+    "database_saved": true
   }
 }
