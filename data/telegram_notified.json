@@ -2201,5 +2201,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T01:06:05.384863+00:00",
     "database_saved": true
+  },
+  "1656559": {
+    "status": "telegram_accepted",
+    "home": "Washington Wizards",
+    "away": "Indiana Pacers",
+    "halftime_score": [
+      54,
+      54
+    ],
+    "telegram_message_id": 233,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:16:18.018710+00:00",
+    "database_saved": true
   }
 }
