@@ -2565,5 +2565,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T07:41:02.553266+00:00",
     "database_saved": true
+  },
+  "1954807": {
+    "status": "telegram_accepted",
+    "home": "RBS Jugla U13",
+    "away": "Liepajas SSS U13",
+    "halftime_score": [
+      25,
+      18
+    ],
+    "telegram_message_id": 260,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T09:06:07.768912+00:00",
+    "database_saved": true
   }
 }
