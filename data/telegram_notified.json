@@ -2747,5 +2747,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T16:21:13.793279+00:00",
     "database_saved": true
+  },
+  "1954808": {
+    "status": "telegram_accepted",
+    "home": "Liepajas SSS U13",
+    "away": "Vilnius BS U13",
+    "halftime_score": [
+      20,
+      5
+    ],
+    "telegram_message_id": 275,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T16:26:10.225453+00:00",
+    "database_saved": true
   }
 }
