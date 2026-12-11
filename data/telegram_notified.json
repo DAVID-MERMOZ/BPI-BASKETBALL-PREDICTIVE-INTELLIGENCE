@@ -2579,5 +2579,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T09:06:07.768912+00:00",
     "database_saved": true
+  },
+  "1954795": {
+    "status": "telegram_accepted",
+    "home": "BVBS U17",
+    "away": "Nastic Sports Academy U17",
+    "halftime_score": [
+      44,
+      35
+    ],
+    "telegram_message_id": 261,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T09:36:08.439174+00:00",
+    "database_saved": true
   }
 }
