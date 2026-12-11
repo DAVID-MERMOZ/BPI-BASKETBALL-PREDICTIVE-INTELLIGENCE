@@ -2495,5 +2495,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T03:46:09.368627+00:00",
     "database_saved": true
+  },
+  "1656563": {
+    "status": "telegram_accepted",
+    "home": "Golden State Warriors",
+    "away": "Denver Nuggets",
+    "halftime_score": [
+      61,
+      55
+    ],
+    "telegram_message_id": 254,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T04:11:07.773003+00:00",
+    "database_saved": true
   }
 }
