@@ -2131,5 +2131,61 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T00:56:12.616129+00:00",
     "database_saved": true
+  },
+  "1322891": {
+    "status": "telegram_accepted",
+    "home": "Peñarol",
+    "away": "Minas Tênis Clube",
+    "halftime_score": [
+      45,
+      38
+    ],
+    "telegram_message_id": 228,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:01:04.146538+00:00",
+    "database_saved": true
+  },
+  "1323452": {
+    "status": "telegram_accepted",
+    "home": "Noblesville Boom",
+    "away": "Sioux Falls Skyforce",
+    "halftime_score": [
+      80,
+      59
+    ],
+    "telegram_message_id": 229,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:01:06.090192+00:00",
+    "database_saved": true
+  },
+  "1868690": {
+    "status": "telegram_accepted",
+    "home": "Pollitas de Isabela",
+    "away": "Criollos de Caguas",
+    "halftime_score": [
+      37,
+      25
+    ],
+    "telegram_message_id": 230,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:01:08.993190+00:00",
+    "database_saved": true
+  },
+  "1810412": {
+    "status": "telegram_accepted",
+    "home": "CA Capurro",
+    "away": "CA 25 de Agosto",
+    "halftime_score": [
+      46,
+      47
+    ],
+    "telegram_message_id": 231,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:01:10.785854+00:00",
+    "database_saved": true
   }
 }
