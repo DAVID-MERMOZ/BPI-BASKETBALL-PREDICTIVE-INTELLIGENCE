@@ -2523,5 +2523,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T04:21:06.034576+00:00",
     "database_saved": true
+  },
+  "1656565": {
+    "status": "telegram_accepted",
+    "home": "Los Angeles Clippers",
+    "away": "Houston Rockets",
+    "halftime_score": [
+      55,
+      70
+    ],
+    "telegram_message_id": 256,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T04:46:07.516501+00:00",
+    "database_saved": true
   }
 }
