@@ -2467,5 +2467,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T03:16:19.001205+00:00",
     "database_saved": true
+  },
+  "1323312": {
+    "status": "telegram_accepted",
+    "home": "Washington Huskies",
+    "away": "Southern University Jaguars",
+    "halftime_score": [
+      23,
+      15
+    ],
+    "telegram_message_id": 252,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T03:41:16.793129+00:00",
+    "database_saved": true
   }
 }
