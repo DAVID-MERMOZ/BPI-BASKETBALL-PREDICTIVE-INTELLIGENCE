@@ -2285,5 +2285,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T01:46:19.889281+00:00",
     "database_saved": true
+  },
+  "1323308": {
+    "status": "telegram_accepted",
+    "home": "Illinois Fighting Illini",
+    "away": "Missouri Tigers",
+    "halftime_score": [
+      39,
+      30
+    ],
+    "telegram_message_id": 239,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:51:08.952153+00:00",
+    "database_saved": true
+  },
+  "1323309": {
+    "status": "telegram_accepted",
+    "home": "Texas Longhorns",
+    "away": "Arkansas State Red Wolves",
+    "halftime_score": [
+      53,
+      21
+    ],
+    "telegram_message_id": 240,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:51:11.510681+00:00",
+    "database_saved": true
   }
 }
