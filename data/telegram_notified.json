@@ -2257,5 +2257,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T01:21:09.602401+00:00",
     "database_saved": true
+  },
+  "1656560": {
+    "status": "telegram_accepted",
+    "home": "Miami Heat",
+    "away": "Cleveland Cavaliers",
+    "halftime_score": [
+      69,
+      42
+    ],
+    "telegram_message_id": 237,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:41:06.452524+00:00",
+    "database_saved": true
   }
 }
