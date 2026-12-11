@@ -59,18 +59,20 @@ class BackfillParsingTests(unittest.TestCase):
         self.assertIsNone(home)
 
 
+@patch("scripts.backfill_results.save_attempts")
+@patch("scripts.backfill_results.load_attempts", return_value={})
 class CatchUpTests(unittest.TestCase):
-    def test_rolling_window_overrides_fixed_date(self):
+    def test_rolling_window_overrides_fixed_date(self, _l, _s):
         now = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
         self.assertTrue(_since_value("2026-12-02", 72, now).startswith("2026-12-07T12:00"))
         self.assertEqual(_since_value("2026-12-02", None, now), "2026-12-02")
 
     @patch("scripts.backfill_results.backfill", side_effect=RuntimeError("boom"))
-    def test_catch_up_never_raises(self, _):
+    def test_catch_up_never_raises(self, _b, _l, _s):
         self.assertEqual(run_catch_up("k", "postgresql://x"), (0, 0))
 
     @patch("scripts.backfill_results.backfill", return_value=(3, 1))
-    def test_catch_up_uses_safe_settings(self, mock_backfill):
+    def test_catch_up_uses_safe_settings(self, mock_backfill, _l, _s):
         self.assertEqual(run_catch_up("k", "postgresql://x"), (3, 1))
         kwargs = mock_backfill.call_args.kwargs
         self.assertTrue(kwargs["apply"])
@@ -78,7 +80,7 @@ class CatchUpTests(unittest.TestCase):
         self.assertLessEqual(kwargs["limit"], 12)
         self.assertGreaterEqual(kwargs["pause"], 4.0)  # au plus 15 requêtes par minute
 
-    def test_should_try_rules(self):
+    def test_should_try_rules(self, _l, _s):
         from scripts.backfill_results import should_try
         now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
         self.assertTrue(should_try(None, now))
