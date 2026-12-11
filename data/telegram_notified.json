@@ -1991,5 +1991,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T00:12:51.731310+00:00",
     "database_saved": true
+  },
+  "1323516": {
+    "status": "telegram_accepted",
+    "home": "Criollos de Caguas",
+    "away": "Cocoteros de Loiza",
+    "halftime_score": [
+      50,
+      28
+    ],
+    "telegram_message_id": 218,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T00:41:08.100854+00:00",
+    "database_saved": true
   }
 }
