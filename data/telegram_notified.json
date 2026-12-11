@@ -2439,5 +2439,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T02:51:09.150744+00:00",
     "database_saved": true
+  },
+  "1323453": {
+    "status": "telegram_accepted",
+    "home": "Valley Suns",
+    "away": "Stockton Kings",
+    "halftime_score": [
+      55,
+      60
+    ],
+    "telegram_message_id": 250,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T02:56:10.367961+00:00",
+    "database_saved": true
   }
 }
