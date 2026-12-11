@@ -1977,5 +1977,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-10T23:41:09.289500+00:00",
     "database_saved": true
+  },
+  "1781905": {
+    "status": "telegram_accepted",
+    "home": "Mexico U16",
+    "away": "Panama U16",
+    "halftime_score": [
+      24,
+      37
+    ],
+    "telegram_message_id": 217,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T00:12:51.731310+00:00",
+    "database_saved": true
   }
 }
