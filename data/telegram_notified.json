@@ -2369,5 +2369,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T02:06:04.761130+00:00",
     "database_saved": true
+  },
+  "1656561": {
+    "status": "telegram_accepted",
+    "home": "Milwaukee Bucks",
+    "away": "Toronto Raptors",
+    "halftime_score": [
+      53,
+      59
+    ],
+    "telegram_message_id": 245,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T02:11:04.536814+00:00",
+    "database_saved": true
   }
 }
