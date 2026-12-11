@@ -2859,5 +2859,75 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T17:36:14.490774+00:00",
     "database_saved": true
+  },
+  "1323352": {
+    "status": "telegram_accepted",
+    "home": "KK Kupiškis",
+    "away": "KK Trakai-Trakų SC",
+    "halftime_score": [
+      25,
+      28
+    ],
+    "telegram_message_id": 283,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:41:08.709046+00:00",
+    "database_saved": true
+  },
+  "1323362": {
+    "status": "telegram_accepted",
+    "home": "Kauno Žalgiris-Nordclinic",
+    "away": "Telšių SRC",
+    "halftime_score": [
+      43,
+      22
+    ],
+    "telegram_message_id": 284,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:41:10.470913+00:00",
+    "database_saved": true
+  },
+  "1323363": {
+    "status": "telegram_accepted",
+    "home": "Klaipėdos Universitetas-KKM",
+    "away": "Domeikava-Ekotroba",
+    "halftime_score": [
+      40,
+      37
+    ],
+    "telegram_message_id": 285,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:41:12.281539+00:00",
+    "database_saved": true
+  },
+  "1323364": {
+    "status": "telegram_accepted",
+    "home": "Lazdijų Briedis-Pietų Megrame",
+    "away": "Vilkaviškio NKA-Perlas GO",
+    "halftime_score": [
+      41,
+      62
+    ],
+    "telegram_message_id": 286,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:41:14.311673+00:00",
+    "database_saved": true
+  },
+  "1323365": {
+    "status": "telegram_accepted",
+    "home": "Rokiškio JVN",
+    "away": "Prienai SC-Pauresta",
+    "halftime_score": [
+      31,
+      46
+    ],
+    "telegram_message_id": 287,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T17:41:16.260918+00:00",
+    "database_saved": true
   }
 }
