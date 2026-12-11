@@ -2215,5 +2215,47 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T01:16:18.018710+00:00",
     "database_saved": true
+  },
+  "1656557": {
+    "status": "telegram_accepted",
+    "home": "Charlotte Hornets",
+    "away": "New York Knicks",
+    "halftime_score": [
+      62,
+      51
+    ],
+    "telegram_message_id": 234,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:21:04.071065+00:00",
+    "database_saved": true
+  },
+  "1323306": {
+    "status": "telegram_accepted",
+    "home": "TCU Horned Frogs",
+    "away": "Texas San Antonio Roadrunners",
+    "halftime_score": [
+      33,
+      31
+    ],
+    "telegram_message_id": 235,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:21:07.961013+00:00",
+    "database_saved": true
+  },
+  "1333753": {
+    "status": "telegram_accepted",
+    "home": "Club Larrañaga",
+    "away": "Hebraica Macabi",
+    "halftime_score": [
+      39,
+      53
+    ],
+    "telegram_message_id": 236,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T01:21:09.602401+00:00",
+    "database_saved": true
   }
 }
