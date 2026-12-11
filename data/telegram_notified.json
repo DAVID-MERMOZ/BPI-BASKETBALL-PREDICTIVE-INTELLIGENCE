@@ -2761,5 +2761,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T16:26:10.225453+00:00",
     "database_saved": true
+  },
+  "1323499": {
+    "status": "telegram_accepted",
+    "home": "MBA-MGUSiT Moscow",
+    "away": "Enisey Krasnoyarsk",
+    "halftime_score": [
+      29,
+      28
+    ],
+    "telegram_message_id": 276,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T16:41:06.341654+00:00",
+    "database_saved": true
   }
 }
