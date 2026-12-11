@@ -2551,5 +2551,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T07:36:09.289716+00:00",
     "database_saved": true
+  },
+  "1954794": {
+    "status": "telegram_accepted",
+    "home": "Richards Elite U17",
+    "away": "HNMKY U17",
+    "halftime_score": [
+      23,
+      46
+    ],
+    "telegram_message_id": 258,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T07:41:02.553266+00:00",
+    "database_saved": true
   }
 }
