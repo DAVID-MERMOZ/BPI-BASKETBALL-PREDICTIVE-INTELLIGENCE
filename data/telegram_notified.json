@@ -2663,5 +2663,33 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T14:31:08.313512+00:00",
     "database_saved": true
+  },
+  "1954798": {
+    "status": "telegram_accepted",
+    "home": "Reinar Hallik Basketball Academy U17",
+    "away": "Gimle Basket U17",
+    "halftime_score": [
+      42,
+      49
+    ],
+    "telegram_message_id": 268,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T14:51:13.716487+00:00",
+    "database_saved": true
+  },
+  "1996618": {
+    "status": "telegram_accepted",
+    "home": "Mozambique U16",
+    "away": "Angola U16",
+    "halftime_score": [
+      17,
+      24
+    ],
+    "telegram_message_id": 269,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-11T14:51:16.196307+00:00",
+    "database_saved": true
   }
 }
