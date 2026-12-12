@@ -1,0 +1,75 @@
+import unittest
+
+from bpi_market import bookmaker_coverage
+
+
+def bookmaker(key, home=1.8, away=2.0):
+    return {
+        "key": key,
+        "markets": [{
+            "key": "h2h",
+            "outcomes": [
+                {"name": "Home", "price": home},
+                {"name": "Away", "price": away},
+            ],
+        }],
+    }
+
+
+class BookmakerCoverageTests(unittest.TestCase):
+    def event(self, books):
+        return {"home_team": "Home", "away_team": "Away", "bookmakers": books}
+
+    def test_betclic_alone_is_eligible(self):
+        result = bookmaker_coverage(self.event([bookmaker("betclic")]))
+        self.assertTrue(result["eligible"])
+        self.assertTrue(result["betclic_present"])
+        self.assertEqual(result["bookmakers_count"], 1)
+        self.assertEqual(result["eligibility_reason"], "betclic_present")
+
+    def test_two_non_betclic_bookmakers_are_rejected(self):
+        result = bookmaker_coverage(self.event([
+            bookmaker("book-a"), bookmaker("book-b")
+        ]))
+        self.assertFalse(result["eligible"])
+        self.assertFalse(result["betclic_present"])
+        self.assertEqual(result["bookmakers_count"], 2)
+
+    def test_three_non_betclic_bookmakers_are_eligible(self):
+        result = bookmaker_coverage(self.event([
+            bookmaker("book-a"), bookmaker("book-b"), bookmaker("book-c")
+        ]))
+        self.assertTrue(result["eligible"])
+        self.assertEqual(result["bookmakers_count"], 3)
+        self.assertEqual(result["eligibility_reason"], "three_or_more_bookmakers")
+
+    def test_betclic_plus_other_bookmaker_is_eligible(self):
+        result = bookmaker_coverage(self.event([
+            bookmaker("betclic_fr"), bookmaker("book-a")
+        ]))
+        self.assertTrue(result["eligible"])
+        self.assertTrue(result["betclic_present"])
+
+    def test_duplicate_bookmaker_is_counted_once(self):
+        result = bookmaker_coverage(self.event([
+            bookmaker("book-a"), bookmaker("book-a"), bookmaker("book-b")
+        ]))
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["bookmakers_count"], 2)
+
+    def test_invalid_or_incomplete_market_does_not_count(self):
+        result = bookmaker_coverage(self.event([
+            bookmaker("book-a", away=None),
+            {"key": "book-b", "markets": [{"key": "spreads", "outcomes": []}]},
+        ]))
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["bookmakers_count"], 0)
+
+    def test_empty_event_is_not_eligible(self):
+        result = bookmaker_coverage(None)
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["bookmakers_count"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
