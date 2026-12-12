@@ -8,6 +8,7 @@ n'est ajustée, aucune mise n'est recommandée.
 - une requête par sport et par cycle suffit pour tous les matchs de ce sport (cache) ;
 - arrêt dès que le quota restant passe sous une réserve, ou sur erreur 401/429.
 """
+import math
 import statistics
 import unicodedata
 from datetime import datetime, timezone
@@ -79,86 +80,70 @@ def match_event(events, home, away, threshold=0.82):
     return scored[0][2], scored[0][1]
 
 
-def _bookmaker_identity(book):
-    """Retourne un identifiant stable, en privilégiant la clé fournisseur."""
+def _bookmaker_labels(book):
+    """Toutes les étiquettes normalisées disponibles pour un opérateur."""
     if not isinstance(book, dict):
-        return ""
-    key = _norm(book.get("key"))
-    title = _norm(book.get("title"))
-    name = _norm(book.get("name"))
-    return key or title or name
+        return set()
+    return {_norm(book.get(field)) for field in ("key", "title", "name") if _norm(book.get(field))}
 
 
 def _is_betclic(book, aliases):
     """Détecte Betclic dans toutes les étiquettes disponibles du fournisseur."""
-    if not isinstance(book, dict):
-        return False
-    labels = (_norm(book.get("key")), _norm(book.get("title")), _norm(book.get("name")))
-    return any(
-        label == alias or label.startswith(alias + " ")
-        for label in labels if label
-        for alias in aliases
-    )
+    labels = _bookmaker_labels(book)
+    return any(label == alias or label.startswith(alias + " ") for label in labels for alias in aliases)
 
 
 def bookmaker_coverage(event, betclic_aliases=("betclic",)):
-    """Mesure la couverture d'un événement sur le marché h2h.
-
-    Un bookmaker compte une seule fois s'il publie une paire de prix h2h
-    décimaux valides pour les deux équipes. La présence de Betclic rend
-    l'événement admissible quel que soit le nombre d'autres bookmakers.
-    Sans Betclic, trois bookmakers distincts sont nécessaires.
-    """
+    """Betclic seul suffit ; sinon trois opérateurs distincts avec deux prix h2h valides."""
     if not isinstance(event, dict):
-        return {
-            "bookmakers_count": 0,
-            "bookmakers": [],
-            "betclic_present": False,
-            "eligible": False,
-            "eligibility_reason": "invalid_event",
-        }
+        return {"bookmakers_count": 0, "bookmakers": [], "betclic_present": False,
+                "eligible": False, "eligibility_reason": "invalid_event"}
 
     aliases = {_norm(alias) for alias in betclic_aliases if _norm(alias)}
-    valid_books = []
-    seen = set()
+    operators = []
     betclic_present = False
     home, away = event.get("home_team"), event.get("away_team")
 
     for book in event.get("bookmakers") or []:
-        identity = _bookmaker_identity(book)
-        if not identity or identity in seen:
+        if not isinstance(book, dict):
+            continue
+        labels = _bookmaker_labels(book)
+        if not labels:
             continue
         has_valid_h2h = False
         for market in book.get("markets") or []:
-            if market.get("key") != "h2h":
+            if not isinstance(market, dict) or market.get("key") != "h2h":
                 continue
-            prices = {o.get("name"): o.get("price") for o in market.get("outcomes") or []}
+            prices = {o.get("name"): o.get("price") for o in market.get("outcomes") or [] if isinstance(o, dict)}
             try:
-                home_price, away_price = float(prices.get(home)), float(prices.get(away))
-            except (TypeError, ValueError):
+                hp, ap = float(prices.get(home)), float(prices.get(away))
+            except (TypeError, ValueError, OverflowError):
                 continue
-            if home_price > 1.0 and away_price > 1.0:
+            if math.isfinite(hp) and math.isfinite(ap) and hp > 1.0 and ap > 1.0:
                 has_valid_h2h = True
                 break
         if not has_valid_h2h:
             continue
-        seen.add(identity)
-        valid_books.append(identity)
-        if _is_betclic(book, aliases):
-            betclic_present = True
 
-    count = len(valid_books)
+        is_betclic = _is_betclic(book, aliases)
+        matches = [op for op in operators if op["labels"] & labels]
+        if matches:
+            canonical = matches[0]
+            canonical["labels"].update(labels)
+            canonical["betclic"] = canonical["betclic"] or is_betclic
+            for duplicate in matches[1:]:
+                canonical["labels"].update(duplicate["labels"])
+                canonical["betclic"] = canonical["betclic"] or duplicate["betclic"]
+                operators.remove(duplicate)
+        else:
+            operators.append({"labels": set(labels), "betclic": is_betclic})
+        betclic_present = betclic_present or is_betclic
+
+    count = len(operators)
     eligible = betclic_present or count >= 3
-    reason = "betclic_present" if betclic_present else (
-        "three_or_more_bookmakers" if count >= 3 else "insufficient_bookmaker_coverage"
-    )
-    return {
-        "bookmakers_count": count,
-        "bookmakers": valid_books,
-        "betclic_present": betclic_present,
-        "eligible": eligible,
-        "eligibility_reason": reason,
-    }
+    reason = "betclic_present" if betclic_present else ("three_or_more_bookmakers" if count >= 3 else "insufficient_bookmaker_coverage")
+    return {"bookmakers_count": count, "bookmakers": [sorted(op["labels"])[0] for op in operators],
+            "betclic_present": betclic_present, "eligible": eligible, "eligibility_reason": reason}
 
 
 def consensus(event, swapped=False):
@@ -228,7 +213,10 @@ def list_sports(api_key, fetch=_http_fetch, include_out_of_season=False):
     vérifier les clés configurées sans les activer en production.
     """
     params = {"all": "true"} if include_out_of_season else None
-    data, headers = fetch("/sports", api_key, params)
+    if params is None:
+        data, headers = fetch("/sports", api_key)
+    else:
+        data, headers = fetch("/sports", api_key, params)
     return data, headers
 
 
