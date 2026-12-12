@@ -1,0 +1,27 @@
+name: BPI compare bets (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      legs_json:
+        description: "Paris à comparer (JSON)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "numpy>=1.26" "psycopg[binary]>=3.2,<4"
+      - name: Compare (read-only)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LEGS_JSON: ${{ inputs.legs_json }}
+        run: python scripts/compare_bets.py
