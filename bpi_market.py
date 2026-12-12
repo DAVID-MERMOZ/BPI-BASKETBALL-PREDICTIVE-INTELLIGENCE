@@ -260,9 +260,11 @@ class MarketOddsSession:
             return {**base, "status": "NO_EVENT", "sport_key": sport, "events_seen": len(events),
                     "quota_remaining": self.remaining}
         event, swapped = found
+        coverage = bookmaker_coverage(event)
         result = consensus(event, swapped)
         if not result:
             return {**base, "status": "NO_MARKET", "sport_key": sport, "event_id": event.get("id"),
-                    "quota_remaining": self.remaining}
+                    "quota_remaining": self.remaining, **coverage}
         return {**base, "status": "OK", "sport_key": sport, "event_id": event.get("id"),
-                "commence_time": event.get("commence_time"), "quota_remaining": self.remaining, **result}
+                "commence_time": event.get("commence_time"), "quota_remaining": self.remaining,
+                **coverage, **result}
