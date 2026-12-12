@@ -79,6 +79,73 @@ def match_event(events, home, away, threshold=0.82):
     return scored[0][2], scored[0][1]
 
 
+def _bookmaker_identity(book):
+    """Retourne une clé stable pour identifier un bookmaker."""
+    if not isinstance(book, dict):
+        return ""
+    return _norm(book.get("key") or book.get("title") or book.get("name") or "")
+
+
+def bookmaker_coverage(event, betclic_aliases=("betclic",)):
+    """Mesure la couverture d'un événement sur le marché h2h.
+
+    Un bookmaker compte une seule fois s'il publie une paire de prix h2h
+    décimaux valides pour les deux équipes. La présence de Betclic rend
+    l'événement admissible quel que soit le nombre d'autres bookmakers.
+    Sans Betclic, trois bookmakers distincts sont nécessaires.
+    """
+    if not isinstance(event, dict):
+        return {
+            "bookmakers_count": 0,
+            "bookmakers": [],
+            "betclic_present": False,
+            "eligible": False,
+            "eligibility_reason": "invalid_event",
+        }
+
+    aliases = {_norm(alias) for alias in betclic_aliases if _norm(alias)}
+    valid_books = []
+    seen = set()
+    betclic_present = False
+    home, away = event.get("home_team"), event.get("away_team")
+
+    for book in event.get("bookmakers") or []:
+        identity = _bookmaker_identity(book)
+        if not identity or identity in seen:
+            continue
+        has_valid_h2h = False
+        for market in book.get("markets") or []:
+            if market.get("key") != "h2h":
+                continue
+            prices = {o.get("name"): o.get("price") for o in market.get("outcomes") or []}
+            try:
+                home_price, away_price = float(prices.get(home)), float(prices.get(away))
+            except (TypeError, ValueError):
+                continue
+            if home_price > 1.0 and away_price > 1.0:
+                has_valid_h2h = True
+                break
+        if not has_valid_h2h:
+            continue
+        seen.add(identity)
+        valid_books.append(identity)
+        if identity in aliases or any(identity.startswith(alias + " ") for alias in aliases):
+            betclic_present = True
+
+    count = len(valid_books)
+    eligible = betclic_present or count >= 3
+    reason = "betclic_present" if betclic_present else (
+        "three_or_more_bookmakers" if count >= 3 else "insufficient_bookmaker_coverage"
+    )
+    return {
+        "bookmakers_count": count,
+        "bookmakers": valid_books,
+        "betclic_present": betclic_present,
+        "eligible": eligible,
+        "eligibility_reason": reason,
+    }
+
+
 def consensus(event, swapped=False):
     """Probabilités sans marge (médiane des bookmakers) pour domicile/extérieur du fournisseur de données."""
     eh, ea = event.get("home_team"), event.get("away_team")
