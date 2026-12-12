@@ -2985,5 +2985,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-11T17:46:16.225000+00:00",
     "database_saved": true
+  },
+  "1966926": {
+    "status": "telegram_accepted",
+    "home": "Richards Elite U17",
+    "away": "Reinar Hallik Basketball Academy U17",
+    "halftime_score": [
+      52,
+      57
+    ],
+    "telegram_message_id": 294,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-12T07:51:09.381757+00:00",
+    "database_saved": true
   }
 }
