@@ -80,10 +80,25 @@ def match_event(events, home, away, threshold=0.82):
 
 
 def _bookmaker_identity(book):
-    """Retourne une clé stable pour identifier un bookmaker."""
+    """Retourne un identifiant stable, en privilégiant la clé fournisseur."""
     if not isinstance(book, dict):
         return ""
-    return _norm(book.get("key") or book.get("title") or book.get("name") or "")
+    key = _norm(book.get("key"))
+    title = _norm(book.get("title"))
+    name = _norm(book.get("name"))
+    return key or title or name
+
+
+def _is_betclic(book, aliases):
+    """Détecte Betclic dans toutes les étiquettes disponibles du fournisseur."""
+    if not isinstance(book, dict):
+        return False
+    labels = (_norm(book.get("key")), _norm(book.get("title")), _norm(book.get("name")))
+    return any(
+        label == alias or label.startswith(alias + " ")
+        for label in labels if label
+        for alias in aliases
+    )
 
 
 def bookmaker_coverage(event, betclic_aliases=("betclic",)):
@@ -129,7 +144,7 @@ def bookmaker_coverage(event, betclic_aliases=("betclic",)):
             continue
         seen.add(identity)
         valid_books.append(identity)
-        if identity in aliases or any(identity.startswith(alias + " ") for alias in aliases):
+        if _is_betclic(book, aliases):
             betclic_present = True
 
     count = len(valid_books)
