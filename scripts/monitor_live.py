@@ -254,6 +254,32 @@ def main():
             logging.info("SKIP déjà persisté: fixture=%s; aucune nouvelle alerte ni modification.", key)
             continue
 
+        # Filtre de couverture obligatoire : Betclic OU au moins trois bookmakers.
+        # En l'absence de clé, d'événement correspondant ou de couverture vérifiable,
+        # le match est mis en abstention plutôt que traité sur une hypothèse.
+        if odds_session is None:
+            logging.warning(
+                "SKIP couverture non vérifiable: fixture=%s | ODDS_API_KEY absent.", key
+            )
+            continue
+        odds_snapshot = odds_session.snapshot(_competition(match), home, away)
+        if odds_snapshot.get("status") != "OK" or not odds_snapshot.get("eligible", False):
+            logging.info(
+                "SKIP couverture insuffisante/non vérifiée: fixture=%s | statut=%s | "
+                "Betclic=%s | bookmakers=%s | motif=%s",
+                key, odds_snapshot.get("status"),
+                odds_snapshot.get("betclic_present", False),
+                odds_snapshot.get("bookmakers_count", 0),
+                odds_snapshot.get("eligibility_reason") or odds_snapshot.get("reason"),
+            )
+            continue
+        logging.info(
+            "COUVERTURE ADMISSIBLE: fixture=%s | Betclic=%s | bookmakers=%d | motif=%s",
+            key, odds_snapshot.get("betclic_present"),
+            odds_snapshot.get("bookmakers_count"),
+            odds_snapshot.get("eligibility_reason"),
+        )
+
         try:
             processed += 1
             score_h, score_a = current_score(match)
@@ -270,9 +296,6 @@ def main():
                 logging.warning("Match %s ignoré : validation bloquante : %s", key, " | ".join(errors))
                 continue
             result = simulate_second_half(score_h, score_a, stats["home"], stats["away"])
-            odds_snapshot = (
-                odds_session.snapshot(_competition(match), home, away) if odds_session else None
-            )
             # La prédiction est écrite dans Supabase avant toute tentative Telegram.
             # Une panne temporaire de Supabase ne doit plus bloquer Telegram.
             # Si l'alerte a déjà été envoyée, le prochain cycle retente uniquement

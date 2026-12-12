@@ -21,7 +21,7 @@ def main():
         raise SystemExit("Secret ODDS_API_KEY requis.")
     lines = ["## Test d'accès The Odds API"]
     try:
-        sports, headers = list_sports(api_key)
+        sports, headers = list_sports(api_key, include_out_of_season=True)
     except MarketOddsError as exc:
         lines.append(f"- Accès : NON : {exc}")
         sports = None
@@ -30,7 +30,7 @@ def main():
         lines.append(f"- Crédits restants (si indiqué) : {headers.get('remaining')} ; utilisés : {headers.get('used')}")
         basket = [s for s in sports if str(s.get("key", "")).startswith("basketball")]
         by_key = {s["key"]: s for s in basket}
-        lines.append("- Sports de basket proposés :")
+        lines.append("- Sports de basket proposés (saisons actives et hors saison) :")
         for s in basket:
             lines.append(f"  - {s['key']} : {s.get('title')} (actif : {s.get('active')})")
         lines.append("- Clés utilisées par BPI :")
