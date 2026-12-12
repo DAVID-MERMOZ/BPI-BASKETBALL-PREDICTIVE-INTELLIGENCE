@@ -19,6 +19,7 @@ import requests
 import psycopg
 
 from bpi_live_data import (
+    LAST_RATE_LIMIT,
     LiveDataError,
     current_score,
     extract_first_half_inputs,
@@ -98,10 +99,16 @@ def _quota_cooldown_active(state):
         return False
 
 
-def _record_quota_limit(state):
+def _record_quota_limit(state, retry_after=None):
     count = min(int(state.get("consecutive_429", 0)) + 1, 5)
     delays = [30, 60, 120, 240, 360]
-    retry_at = _utc_now() + timedelta(minutes=delays[count - 1])
+    delay = delays[count - 1]
+    try:  # le fournisseur peut demander une attente plus longue que notre palier
+        if retry_after:
+            delay = min(max(delay, -(-int(retry_after) // 60)), 360)
+    except (TypeError, ValueError):
+        pass
+    retry_at = _utc_now() + timedelta(minutes=delay)
     state.update({
         "consecutive_429": count,
         "retry_after_utc": retry_at.isoformat(),
@@ -109,7 +116,7 @@ def _record_quota_limit(state):
         "updated_at_utc": _utc_now().isoformat(),
     })
     _save_quota_state(state)
-    logging.warning("Quota API : pause persistante de %d minutes.", delays[count - 1])
+    logging.warning("Quota API : pause persistante de %d minutes.", delay)
 
 
 def _clear_quota_limit(state):
@@ -207,11 +214,15 @@ def main():
         return
     try:
         matches = get_live_matches(api_key)
+        if LAST_RATE_LIMIT:
+            logging.info("Quota API (en-têtes du fournisseur) : %s", dict(LAST_RATE_LIMIT))
         _clear_quota_limit(quota_state)
     except LiveDataError as exc:
         message = str(exc).casefold()
         if "429" in message or "quota" in message or "limite de requêtes" in message:
-            _record_quota_limit(quota_state)
+            _record_quota_limit(quota_state, getattr(exc, "retry_after", None))
+            if LAST_RATE_LIMIT:
+                logging.warning("Limites annoncées par le fournisseur : %s", dict(LAST_RATE_LIMIT))
         logging.warning("SCAN DIFFÉRÉ : flux LIVE indisponible (%s). Aucun match traité; état conservé.", exc)
         return
     logging.info("%d match(s) LIVE reçus du fournisseur.", len(matches))

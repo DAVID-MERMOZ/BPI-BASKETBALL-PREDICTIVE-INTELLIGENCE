@@ -3,6 +3,7 @@ import sys
 import tempfile
 import types
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 
 # monitor_live importe psycopg au niveau du module ; ce test ne touche pas la base.
@@ -41,6 +42,21 @@ class QuotaStateTests(unittest.TestCase):
         reloaded = monitor_live._load_quota_state()
         self.assertEqual(reloaded["consecutive_429"], 1)
         self.assertTrue(monitor_live._quota_cooldown_active(reloaded))
+
+    def test_server_retry_after_extends_but_never_shortens_the_pause(self):
+        state = {"consecutive_429": 0}
+        monitor_live._record_quota_limit(state, retry_after=3 * 3600)
+        wait = datetime.fromisoformat(state["retry_after_utc"]) - monitor_live._utc_now()
+        self.assertGreater(wait, timedelta(hours=2, minutes=50))
+        short = {"consecutive_429": 0}
+        monitor_live._record_quota_limit(short, retry_after=60)
+        wait = datetime.fromisoformat(short["retry_after_utc"]) - monitor_live._utc_now()
+        self.assertGreater(wait, timedelta(minutes=29))
+
+    def test_rate_limit_headers_are_parsed_and_junk_ignored(self):
+        from bpi_live_data import _rate_limit_info
+        info = _rate_limit_info({"RateLimit-Limit": "20", "RateLimit-Remaining": "3", "Retry-After": "abc"})
+        self.assertEqual(info, {"limit": 20, "remaining": 3})
 
 
 class TelegramMessageTests(unittest.TestCase):

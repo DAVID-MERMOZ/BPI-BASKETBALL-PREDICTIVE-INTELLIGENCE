@@ -6,7 +6,24 @@ BASE_URL = "https://api.datasportsapi.com/v2"
 
 
 class LiveDataError(Exception):
-    pass
+    def __init__(self, message="", retry_after=None):
+        super().__init__(message)
+        self.retry_after = retry_after  # secondes demandées par le fournisseur (en-tête Retry-After)
+
+
+# Dernières limites annoncées par le fournisseur (en-têtes RateLimit-*), pour le diagnostic des 429.
+LAST_RATE_LIMIT = {}
+
+
+def _rate_limit_info(headers):
+    info = {}
+    for key, name in (("limit", "RateLimit-Limit"), ("remaining", "RateLimit-Remaining"),
+                      ("reset", "RateLimit-Reset"), ("retry_after", "Retry-After")):
+        try:
+            info[key] = int(float(headers.get(name)))
+        except (TypeError, ValueError):
+            pass
+    return info
 
 
 def _norm(value):
@@ -24,10 +41,14 @@ def _get(path, api_key, params=None):
         )
     except requests.RequestException as exc:
         raise LiveDataError(f"Connexion API impossible : {exc}") from exc
+    info = _rate_limit_info(response.headers)
+    LAST_RATE_LIMIT.clear()
+    LAST_RATE_LIMIT.update(info)
     if response.status_code == 401:
         raise LiveDataError(f"Requête DataSportsAPI refusée (HTTP 401) sur {path}. Le statut seul ne permet pas de conclure que la clé est invalide; vérifier les droits de cet endpoint, le mode d’authentification attendu et le refus côté fournisseur.")
     if response.status_code == 429:
-        raise LiveDataError("Quota ou limite de requêtes API atteint. Réessaie plus tard.")
+        raise LiveDataError("Quota ou limite de requêtes API atteint. Réessaie plus tard.",
+                            retry_after=info.get("retry_after"))
     if response.status_code >= 400:
         try:
             detail = (response.json().get("error") or {}).get("message")
