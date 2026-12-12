@@ -2999,5 +2999,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-12T07:51:09.381757+00:00",
     "database_saved": true
+  },
+  "1324831": {
+    "status": "telegram_accepted",
+    "home": "Nagasaki Velca",
+    "away": "Shiga Lake Stars",
+    "halftime_score": [
+      43,
+      37
+    ],
+    "telegram_message_id": 295,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-12T08:01:16.762352+00:00",
+    "database_saved": true
   }
 }
