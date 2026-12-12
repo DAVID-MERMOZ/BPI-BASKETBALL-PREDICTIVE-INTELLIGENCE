@@ -1,6 +1,6 @@
 {
-  "consecutive_429": 0,
-  "retry_after_utc": null,
-  "last_error": null,
-  "updated_at_utc": "2026-12-12T07:41:01.668138+00:00"
+  "consecutive_429": 1,
+  "retry_after_utc": "2026-12-12T10:56:03.592551+00:00",
+  "last_error": "HTTP_429",
+  "updated_at_utc": "2026-12-12T10:26:03.592576+00:00"
 }
