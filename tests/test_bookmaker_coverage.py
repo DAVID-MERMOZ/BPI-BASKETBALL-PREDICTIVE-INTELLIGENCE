@@ -65,6 +65,21 @@ class BookmakerCoverageTests(unittest.TestCase):
         self.assertFalse(result["eligible"])
         self.assertEqual(result["bookmakers_count"], 0)
 
+    def test_betclic_detected_from_title_even_when_key_is_generic(self):
+        book = bookmaker("operator_742")
+        book["title"] = "Betclic"
+        result = bookmaker_coverage(self.event([book]))
+        self.assertTrue(result["eligible"])
+        self.assertTrue(result["betclic_present"])
+        self.assertEqual(result["bookmakers_count"], 1)
+
+    def test_betclic_detected_from_name_even_when_key_is_generic(self):
+        book = bookmaker("operator_742")
+        book["name"] = "Betclic France"
+        result = bookmaker_coverage(self.event([book]))
+        self.assertTrue(result["eligible"])
+        self.assertTrue(result["betclic_present"])
+
     def test_empty_event_is_not_eligible(self):
         result = bookmaker_coverage(None)
         self.assertFalse(result["eligible"])
