@@ -80,6 +80,35 @@ class BookmakerCoverageTests(unittest.TestCase):
         self.assertTrue(result["eligible"])
         self.assertTrue(result["betclic_present"])
 
+    def test_non_finite_prices_do_not_count(self):
+        for bad_price in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(price=bad_price):
+                result = bookmaker_coverage(self.event([
+                    bookmaker("book-a", home=bad_price),
+                    bookmaker("book-b", away=bad_price),
+                    bookmaker("book-c"),
+                ]))
+                self.assertFalse(result["eligible"])
+                self.assertEqual(result["bookmakers_count"], 1)
+
+    def test_same_operator_with_different_keys_and_same_title_counts_once(self):
+        first = bookmaker("operator-1")
+        first["title"] = "Book Alpha"
+        second = bookmaker("operator-2")
+        second["title"] = "Book Alpha"
+        result = bookmaker_coverage(self.event([first, second, bookmaker("book-b")]))
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["bookmakers_count"], 2)
+
+    def test_same_key_with_conflicting_labels_counts_once_and_keeps_betclic(self):
+        first = bookmaker("operator-1")
+        first["title"] = "Generic"
+        second = bookmaker("operator-1")
+        second["title"] = "Betclic"
+        result = bookmaker_coverage(self.event([first, second]))
+        self.assertTrue(result["eligible"])
+        self.assertTrue(result["betclic_present"])
+        self.assertEqual(result["bookmakers_count"], 1)
     def test_empty_event_is_not_eligible(self):
         result = bookmaker_coverage(None)
         self.assertFalse(result["eligible"])
