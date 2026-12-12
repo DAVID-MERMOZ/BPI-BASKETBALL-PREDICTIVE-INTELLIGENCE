@@ -3055,5 +3055,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-12T09:11:08.407480+00:00",
     "database_saved": true
+  },
+  "1966927": {
+    "status": "telegram_accepted",
+    "home": "RBS Centrs U17",
+    "away": "Gimle Basket U17",
+    "halftime_score": [
+      35,
+      46
+    ],
+    "telegram_message_id": 299,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-12T09:36:04.495499+00:00",
+    "database_saved": true
   }
 }
