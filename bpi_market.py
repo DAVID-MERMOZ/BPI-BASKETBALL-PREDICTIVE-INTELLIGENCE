@@ -160,7 +160,7 @@ def consensus(event, swapped=False):
                 ph, pa = float(ph), float(pa)
             except (TypeError, ValueError):
                 continue
-            if ph <= 1.0 or pa <= 1.0:
+            if not (math.isfinite(ph) and math.isfinite(pa)) or ph <= 1.0 or pa <= 1.0:
                 continue
             ih, ia = 1.0 / ph, 1.0 / pa
             total = ih + ia
