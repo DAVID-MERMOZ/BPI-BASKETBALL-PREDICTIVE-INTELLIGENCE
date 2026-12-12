@@ -1,6 +1,6 @@
 import unittest
 
-from bpi_market import bookmaker_coverage
+from bpi_market import bookmaker_coverage, consensus
 
 
 def bookmaker(key, home=1.8, away=2.0):
@@ -113,6 +113,18 @@ class BookmakerCoverageTests(unittest.TestCase):
         result = bookmaker_coverage(None)
         self.assertFalse(result["eligible"])
         self.assertEqual(result["bookmakers_count"], 0)
+
+    def test_consensus_ignores_non_finite_prices(self):
+        event = self.event([
+            bookmaker("book-a", home=float("nan")),
+            bookmaker("book-b", away=float("inf")),
+            bookmaker("book-c"),
+        ])
+        result = consensus(event)
+        self.assertIsNotNone(result)
+        self.assertEqual(result["bookmakers_used"], 1)
+        self.assertTrue(0 < result["home_fair_probability"] < 1)
+        self.assertTrue(0 < result["away_fair_probability"] < 1)
 
 
 if __name__ == "__main__":
