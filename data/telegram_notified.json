@@ -3041,5 +3041,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-12T09:06:10.226628+00:00",
     "database_saved": true
+  },
+  "1324924": {
+    "status": "telegram_accepted",
+    "home": "ŠBK P-H Sadská",
+    "away": "TJ Sokol Pečky",
+    "halftime_score": [
+      31,
+      44
+    ],
+    "telegram_message_id": 298,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-12T09:11:08.407480+00:00",
+    "database_saved": true
   }
 }
