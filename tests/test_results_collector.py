@@ -5,6 +5,18 @@ from scripts.collect_results import collect_results, _score
 
 
 class FinalResultCollectorTests(unittest.TestCase):
+    def setUp(self):
+        # Isole les tests de l'état réel du quota (data/api_quota_state.json) : une pause active
+        # en production ne doit jamais faire échouer la suite, et les tests n'écrivent pas ce fichier.
+        for name, kwargs in (
+            ("_load_quota_state", {"return_value": {"consecutive_429": 0}}),
+            ("_clear_quota_limit", {}),
+            ("_record_quota_limit", {}),
+        ):
+            patcher = patch(f"scripts.collect_results.{name}", **kwargs)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def test_score_requires_nonnegative_integer(self):
         self.assertEqual(_score({"current": 88}), 88)
         self.assertIsNone(_score({"current": -1}))
