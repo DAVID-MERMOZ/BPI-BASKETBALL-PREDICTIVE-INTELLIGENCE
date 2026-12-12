@@ -221,9 +221,14 @@ def _http_fetch(path, api_key, params=None):
         raise MarketOddsError("Réponse The Odds API illisible.") from None
 
 
-def list_sports(api_key, fetch=_http_fetch):
-    """Liste des sports : ne consomme aucun crédit."""
-    data, headers = fetch("/sports", api_key)
+def list_sports(api_key, fetch=_http_fetch, include_out_of_season=False):
+    """Liste des sports : ne consomme aucun crédit.
+
+    include_out_of_season=True demande aussi les ligues hors saison, utile pour
+    vérifier les clés configurées sans les activer en production.
+    """
+    params = {"all": "true"} if include_out_of_season else None
+    data, headers = fetch("/sports", api_key, params)
     return data, headers
 
 
