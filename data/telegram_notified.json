@@ -3013,5 +3013,19 @@
     "telegram_chat_type": "private",
     "telegram_accepted_at_utc": "2026-12-12T08:01:16.762352+00:00",
     "database_saved": true
+  },
+  "1324832": {
+    "status": "telegram_accepted",
+    "home": "Alvark Tokyo",
+    "away": "Levanga Hokkaido",
+    "halftime_score": [
+      41,
+      38
+    ],
+    "telegram_message_id": 296,
+    "telegram_chat_matches_config": true,
+    "telegram_chat_type": "private",
+    "telegram_accepted_at_utc": "2026-12-12T09:01:02.564477+00:00",
+    "database_saved": true
   }
 }
